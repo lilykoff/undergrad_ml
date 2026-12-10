@@ -1,7 +1,7 @@
 # One entry per folder in lectures/. Used on the Lectures page.
 - { id: 00_wrangling, title: "Data wrangling", data: "", qmd: true }
-- { id: 01_eda, title: "Exploratory data analysis", data: "" }
-- { id: 02_visualization, title: "Visualization: ECDFs, quantiles, outliers", data: "" }
+- { id: 01_eda, title: "Exploratory data analysis", data: "", qmd: true }
+- { id: 02_visualization, title: "Visualization: ECDFs, quantiles, outliers", data: "", qmd: true }
 - { id: 03_knn_classification, title: "k-nearest neighbor classification", data: "cars_env" }
 - { id: 04_knn_regression, title: "k-NN regression", data: "cars_env" }
 - { id: 05_linear_models, title: "Linear models", data: "craiglist_cville_cars_long, heart_failure" }

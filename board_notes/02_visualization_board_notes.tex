@@ -1,0 +1,147 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+\newtcolorbox{key}{colback=black!4,colframe=black!55,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\xb}{\bar{x}}
+\newcommand{\IQR}{\mathrm{IQR}}
+
+\title{\vspace{-1.5em}Visualization: ECDFs, Quantiles, Outliers\\[-2pt]\large Board Notes}
+\author{Foundations of Machine Learning}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+\textbf{Setup.} Sample $X=[x_1,\dots,x_N]$. Sorted values (\emph{order statistics}): $x_{(1)}\le x_{(2)}\le\cdots\le x_{(N)}$, so $x_{(1)}=\min$ and $x_{(N)}=\max$.
+
+%------------------------------------------------------------
+\section*{1. The empirical CDF}
+\[
+\hat F_N(x)=\frac{\#\{i:\ x_i\le x\}}{N}=\frac1N\sum_{i=1}^N\ind\{x_i\le x\}.
+\]
+Fix $x$, ask: ``what fraction of the data is at or below $x$?'' (Convention: $\le$, so the jump happens \emph{at} the data point.)
+
+\begin{key}
+(i) Nondecreasing, between $0$ and $1$. \quad (ii) $\hat F_N(x)=0$ for $x<x_{(1)}$ and $=1$ for $x\ge x_{(N)}$.\\[2pt]
+(iii) A step function: it jumps up by $\dfrac{\#\text{ copies of that value}}{N}$ at each distinct data value, and is flat in between.\\[2pt]
+(iv) Fraction in an interval: $\hat F_N(b)-\hat F_N(a)=\dfrac{\#\{i:\,a<x_i\le b\}}{N}$.
+\end{key}
+\textbf{Example.} $X=[1,2,2,4,7]$, $N=5$.
+\begin{center}
+\begin{minipage}{0.42\textwidth}
+\centering
+\begin{tabular}{c|ccccc}
+$x$ & $<1$ & $[1,2)$ & $[2,4)$ & $[4,7)$ & $\ge7$\\\hline
+$\hat F_N$ & 0 & .2 & .6 & .8 & 1
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}{0.5\textwidth}
+\centering
+\begin{tikzpicture}[x=0.62cm,y=2.4cm,>=stealth]
+  \draw[->] (-0.2,0)--(8.6,0) node[right] {\small $x$};
+  \draw[->] (0,-0.05)--(0,1.15) node[above] {\small $\hat F_N$};
+  \foreach \v in {0.2,0.6,0.8,1}{\draw (-0.08,\v)--(0.08,\v) node[xshift=-9pt,font=\scriptsize]{\v};}
+  \foreach \t in {1,2,4,7}{\draw (\t,-0.03)--(\t,0.03) node[below,yshift=-2pt,font=\scriptsize]{\t};}
+  \draw[thick] (-0.2,0)--(1,0);
+  \draw[thick] (1,0.2)--(2,0.2);
+  \draw[thick] (2,0.6)--(4,0.6);
+  \draw[thick] (4,0.8)--(7,0.8);
+  \draw[thick] (7,1)--(8.4,1);
+  \foreach \p/\h in {1/0.2,2/0.6,4/0.8,7/1}{\fill (\p,\h) circle (1.6pt);}
+  \foreach \p/\h in {1/0,2/0.2,4/0.6,7/0.8}{\draw[fill=white] (\p,\h) circle (1.6pt);}
+\end{tikzpicture}
+\end{minipage}
+\end{center}
+Filled dot = value at the jump (uses $\le$); open dot = the value just before. No bins or bandwidth: nothing to tune.
+
+%------------------------------------------------------------
+\section*{2. Quantiles}
+Invert the ECDF. For $q\in(0,1]$ the $q$-quantile is the smallest $x$ with at least a fraction $q$ of the data at or below it:
+\[
+Q(q)=\min\{x:\ \hat F_N(x)\ge q\}=x_{(\lceil Nq\rceil)}.
+\]
+Picture: go up the vertical axis to height $q$, across to the curve, down to the $x$-axis. Percentile $=100q$. Median $=Q(0.5)$.
+
+\textbf{Example} ($X=[1,2,2,4,7]$): $Q(0.5)=x_{(\lceil2.5\rceil)}=x_{(3)}=2$, and $Q(0.9)=x_{(\lceil4.5\rceil)}=x_{(5)}=7$.
+
+\begin{key}
+\textbf{Software uses a different rule.} NumPy and R (type 7) \emph{interpolate}. With sorted values $z_0\le\cdots\le z_{N-1}$ (zero-indexed), let $h=(N-1)q$, $j=\lfloor h\rfloor$, $g=h-j$:
+\[
+Q(q)=z_j+g\,(z_{j+1}-z_j).
+\]
+Example: $q=0.9$, $N=5$: $h=3.6$, so $Q=z_3+0.6(z_4-z_3)=4+0.6(7-4)=5.8$, not $7$.
+\end{key}
+Different conventions, same idea; they agree closely for large $N$.
+
+%------------------------------------------------------------
+\section*{3. Five-number summary, median, robustness}
+\[
+\min=Q(0),\quad Q_1=Q(.25),\quad \text{median}=Q(.5),\quad Q_3=Q(.75),\quad \max=Q(1).
+\]
+\textbf{Mean vs median.} They solve different problems:
+\[
+\xb=\arg\min_c\sum_i(x_i-c)^2,\qquad \text{median}=\arg\min_c\sum_i|x_i-c|.
+\]
+Why the median? $\frac{d}{dc}\sum_i|x_i-c|=\#\{x_i<c\}-\#\{x_i>c\}$, which is $0$ when equally many points lie on each side.
+
+\textbf{Example.} $X=[2,3,5,7,11,13,100]$: $\xb=141/7\approx20.1$, median $=7$. Change $100$ to $1000$: the mean jumps to $1041/7\approx148.7$, the median is still $7$.
+
+\begin{key}
+Moving one point by $\Delta$ moves the mean by $\Delta/N$, with no limit as $\Delta\to\infty$. The median does not move at all unless the point crosses the middle. \textbf{Robust} = not sensitive to extreme values. The mean needs just 1 bad point to break; the median needs about half the data.
+\end{key}
+
+%------------------------------------------------------------
+\section*{4. IQR, boxplots, and ``outliers''}
+\[
+\IQR=Q_3-Q_1\quad(\text{contains the middle }50\%\text{ of the data}).
+\]
+It is the robust cousin of the standard deviation. \textbf{Fences:}
+\[
+L=Q_1-1.5\,\IQR,\qquad U=Q_3+1.5\,\IQR .
+\]
+Points outside $[L,U]$ are plotted individually as ``outliers''. (Standard boxplots draw each whisker to the most extreme data point still inside the fence, not to the fence itself.)
+
+\textbf{How aggressive is the rule? Test it on a Normal.} For $N(\mu,\sigma^2)$, $Q_{3}=\mu+0.6745\sigma$ and $Q_1=\mu-0.6745\sigma$, so
+\[
+\IQR=1.349\,\sigma,\qquad U=\mu+0.6745\sigma+1.5(1.349\sigma)=\mu+2.698\,\sigma .
+\]
+Hence $P(\text{outside fences})=2\big(1-\Phi(2.698)\big)\approx0.007$.
+\begin{key}
+About $0.7\%$ of perfectly ordinary Normal data is flagged, roughly $1$ point in $143$. ``Outlier'' means ``unusual relative to a Normal'', not ``wrong''. Also, $\sigma\approx\IQR/1.349$ gives a robust estimate of the spread.
+\end{key}
+\textbf{Example (Airbnb prices, $N=30{,}478$).} $Q_1=80$, $Q_3=195$, so $\IQR=115$, $U=195+172.5=367.5$, $L=80-172.5=-92.5$. No price can be below $L$ (the minimum is $10$), so every flagged point is a high price: $1{,}518$ listings ($5.0\%$). That is far more than $0.7\%$: the data have a heavy right tail.
+
+%------------------------------------------------------------
+\section*{5. Handling outliers}
+Outliers are data. Hurricanes and crashes are extreme \emph{and important}. A Ferrari in a used-Honda dataset may be out of scope. Three options:
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Drop} observations with $x_i<L$ or $x_i>U$.
+\item \textbf{Winsorize:} clip to the fences,
+\[
+w_i=\min\!\big(\max(x_i,L),\,U\big)=\begin{cases}L & x_i<L\\ x_i & L\le x_i\le U\\ U & x_i>U\end{cases}
+\]
+(This is the same as the three-term formula in the slides: exactly one of the three conditions holds for each $i$.)
+\item \textbf{Transform:} $\ln x$ or $\operatorname{arcsinh}x$, which squashes the tail.
+\end{enumerate}
+\textbf{Outlier dummy:} $o_i=\ind\{x_i<L\}+\ind\{x_i>U\}\in\{0,1\}$.
+
+\textbf{Example.} $L=0$, $U=50$, $X=[-5,\,3,\,8,\,120]$: winsorized $W=[0,3,8,50]$. The mean falls from $31.5$ to $15.25$. Dropping gives $[3,8]$ with mean $5.5$.
+
+\begin{key}
+A handful of extreme values: drop. A long smooth tail: transform. Many moderate outliers, not far past the fences: winsorize.
+\end{key}
+
+%------------------------------------------------------------
+\section*{6. Violin plot}
+A violin draws the KDE $\hat f_h(x)$ and its mirror image $-\hat f_h(x)$ around a center line, then marks the quartiles inside: it is the boxplot (summary) and the density (shape) in one picture.
+
+\end{document}
