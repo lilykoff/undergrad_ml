@@ -1,5 +1,5 @@
 ---
-title: "Exploratory Data Analysis"
+title: "Exploratory Data Analysis and Visualization"
 subtitle: "Foundations of Machine Learning"
 format:
   revealjs:
@@ -31,125 +31,80 @@ library(ggplot2)
 
 ## EDA is Powerful
 
-- It's the early 2010's and Anne Case and Angus Deaton are doing research on mortality at Princeton
-- They get the CDC WONDER data and analogous international sources, and plot mortality. They see this:
+- Early 2010s: Anne Case and Angus Deaton plot US mortality by age group and see something strange: middle-aged white non-Hispanic mortality is *rising*
+- They dig in by cause of death, with Lung Cancer and Diabetes as dashed counterpoints:
 
-<img
-  src="./images/all_cause_mortality.png"
-  style="width:45%; max-width:none;"
-  alt="All cause mortality, 2000-2015."
-/>
+::: {layout-ncol=2}
+![All-cause mortality, 2000-2015](./images/all_cause_mortality.png)
 
-## EDA
+![Mortality by cause, 2000-2015](./images/mortality_by_cause.png)
+:::
 
-- Case and Deaton -- having determined that this is a real phenomenon and not a mistake -- dig into the mortality data by cause:
+- One of the most important trends of the last 25 years was found by making very simple plots
 
-<img
-  src="./images/mortality_by_cause.png"
-  style="width:50%; max-width:none;"
-  alt="Mortality by cause, 2000-2015."
-/>
+## Today
 
-## EDA
+- **Goal:** look at one or two variables, summarize them, and decide where the variation is
+- Data: `airbnb_hw.csv`, Airbnb listings in New York City
+- Code is shown in **Python** (pandas, seaborn) and **R** (base R, ggplot2). Use the tabs.
 
-- What is this? What have they discovered?
-- This is one of the most important trends in the last 25 years, and it was discovered because some people were playing with data and making very simple visualizations --- this is kind of shocking, perhaps even disturbing
-- The second plot is very clever: For example, Lung Cancer and Diabetes are included as counterpoints to the other causes, to show that some are declining or flat, and they are dashed instead of solid to set off that distinction
-- You cannot overstate the value of a well-constructed visualization
+1. One variable: histogram, long tails, statistics, density, ECDF, quantiles
+2. Outliers: IQR, boxplots, handling them
+3. Two variables: groups, scatter, correlation, tables
 
-## Exploratory Data Analysis
+## Setup and Data
 
-- Today we look at some tools for exploratory data analysis, or EDA: How to visualize one or two variables, and basic statistics
-- Our goal is for you to be able to analyze one or more variables, and come to some basic conclusions about where the variation in the data is
-- Today's dataset is `airbnb_hw.csv`: Airbnb listings in New York City
-- Every step is shown in **Python** (pandas, seaborn) and in **R** (base R, ggplot2). Use the tabs.
-
-## Setup
+- Keep a few columns, give them short names, and make `Price` numeric (as in the wrangling lecture)
 
 ::: {.panel-tabset}
 
 ### Python
 
 ```{python}
-#| label: py-import
+#| label: py-setup
 import numpy as np                # Numerical analysis
 import matplotlib.pyplot as plt   # Basic plotting
 import seaborn as sns             # Advanced plotting
 import pandas as pd               # Dataframes and basic statistics
-```
 
-### R
-
-```{r}
-#| label: r-import
-library(readr)     # Reading data
-library(dplyr)     # Data manipulation
-library(ggplot2)   # Plotting
-```
-
-:::
-
-## Load and Tidy the Data
-
-- We keep a handful of columns, give them short names without spaces, and turn `Price` into a number (as in the wrangling lecture)
-
-::: {.panel-tabset}
-
-### Python
-
-```{python}
-#| label: py-load
 df = pd.read_csv("../../data/airbnb_hw.csv")
 df.columns = df.columns.str.strip()   # 'Neighbourhood ' has a trailing space
-df = df.rename(columns={"Neighbourhood": "neighbourhood", "Property Type": "property_type",
-                        "Room Type": "room_type", "Beds": "beds",
-                        "Number Of Reviews": "n_reviews", "Price": "price_raw",
-                        "Review Scores Rating": "rating"})
+df = df.rename(columns={"Neighbourhood": "neighbourhood", "Room Type": "room_type",
+                        "Beds": "beds", "Number Of Reviews": "n_reviews",
+                        "Price": "price_raw", "Review Scores Rating": "rating"})
 df["price"] = pd.to_numeric(df["price_raw"].astype(str).str.replace(r"[$,]", "", regex=True),
                             errors="coerce")
-df = df[["neighbourhood", "property_type", "room_type", "beds", "n_reviews", "price", "rating"]]
+df = df[["neighbourhood", "room_type", "beds", "n_reviews", "price", "rating"]]
 df.head()
 ```
 
 ### R
 
 ```{r}
-#| label: r-load
+#| label: r-setup
+library(readr)     # Reading data
+library(dplyr)     # Data manipulation
+library(ggplot2)   # Plotting
+
 df <- read_csv("../../data/airbnb_hw.csv", show_col_types = FALSE)
 names(df) <- trimws(names(df))        # 'Neighbourhood ' has a trailing space
 df <- df |>
-  rename(neighbourhood = Neighbourhood, property_type = `Property Type`,
-         room_type = `Room Type`, beds = Beds, n_reviews = `Number Of Reviews`,
-         price_raw = Price, rating = `Review Scores Rating`) |>
+  rename(neighbourhood = Neighbourhood, room_type = `Room Type`, beds = Beds,
+         n_reviews = `Number Of Reviews`, price_raw = Price,
+         rating = `Review Scores Rating`) |>
   mutate(price = parse_number(as.character(price_raw))) |>
-  select(neighbourhood, property_type, room_type, beds, n_reviews, price, rating)
+  select(neighbourhood, room_type, beds, n_reviews, price, rating)
 head(df)
 ```
 
 :::
 
-## Outline
-
-1. Analyzing a single variable
-2. Analyzing two variables
-
-# Analyzing a Single Variable
+# One Variable
 
 ## The Histogram
 
-- The classic way of visualizing the relative frequency with which a variable takes particular values is the **histogram**:
-    1. Group similar observations into $B$ distinct **bins**:
-        - For a categorical use the original class labels, or consolidate them until you have fewer than $B$ bins
-        - For a numerical variable, find the maximum and minimum, and set the bin size equal to $\Delta = (x_{max}-x_{min})/B$. Then the $k$-th bin is $[x_{min} + (k-1) \Delta, x_{min} + k \Delta)$.
-    2. Make a bar graph where the height of the $k$-th bin is proportional to the number of observations taking that range of values
-
-| Python | R | Usage |
-| :---: | :---: | :---:|
-| `df[var].plot.hist()` | `hist(df[[var]])` | Basic histogram |
-| `sns.histplot(df[var])` | `ggplot(df, aes(x = price)) + geom_histogram()` | Fancier histogram |
-| `sns.histplot(data=df, x=var)` | `ggplot(df, aes(x = .data[[var]])) + geom_histogram()` | Pick the variable by name |
-
-## The Histogram
+- Split the range into $B$ bins of width $\Delta = (x_{max}-x_{min})/B$, count the observations in each, and draw bars
+- The picture changes with $B$, so it can feel arbitrary
 
 ::: {.panel-tabset}
 
@@ -172,20 +127,12 @@ ggplot(df, aes(x = price)) + geom_histogram(bins = 30)
 
 ## Long Tails
 
-- Many variables have a distinct pattern: A huge number of small values clustered in a handful of bars, and then many bars with almost no observations in them
-- This is a **right-skewed variable** or a variable with a **heavy tail**
-- Neither our eyes nor computers like these
+- A **right-skewed** (heavy-tailed) variable: a huge number of small values, and a few enormous ones
+- Fix with a transformation: `log` if all values are positive, `arcsinh` if there are zeros
 
-| Python | R | Usage |
-| :---: | :---: | :---:|
-| `df[var_ln] = np.log(df[var])` | `df$var_ln <- log(df[[var]])` | Natural logarithm, if there are no zero values |
-| `df[var_ihs] = np.arcsinh(df[var])` | `df$var_ihs <- asinh(df[[var]])` | Inverse hyperbolic sine, if there are zero values |
-
-- Let's make a plot of log and inverse hyperbolic sine, to see how they work, then look at some examples in the data
-
-## Long Tails: Log
-
-- `price` is strictly positive, so the log is fine
+$$
+\operatorname{arcsinh}(x) = \ln\!\big(x + \sqrt{x^2+1}\big) \approx x \text{ for small } x, \quad \approx \ln(2x) \text{ for large } x
+$$
 
 ::: {.panel-tabset}
 
@@ -193,7 +140,8 @@ ggplot(df, aes(x = price)) + geom_histogram(bins = 30)
 
 ```{python}
 #| label: py-log
-df["log_price"] = np.log(df["price"])
+df["log_price"] = np.log(df["price"])               # price is always > 0
+df["ihs_reviews"] = np.arcsinh(df["n_reviews"])     # n_reviews has zeros
 fig, ax = plt.subplots(1, 2, figsize=(9, 3.2))
 sns.histplot(df["price"], ax=ax[0])
 sns.histplot(df["log_price"], ax=ax[1])
@@ -204,7 +152,8 @@ plt.show()
 
 ```{r}
 #| label: r-log
-df$log_price <- log(df$price)
+df$log_price <- log(df$price)               # price is always > 0
+df$ihs_reviews <- asinh(df$n_reviews)       # n_reviews has zeros
 par(mfrow = c(1, 2))
 hist(df$price, main = "price")
 hist(df$log_price, main = "log(price)")
@@ -212,74 +161,17 @@ hist(df$log_price, main = "log(price)")
 
 :::
 
-## Long Tails: Inverse Hyperbolic Sine
+## Mean, Variance, Standard Deviation
 
-- `n_reviews` has lots of zeros, so $\ln(0)$ is a problem; `arcsinh` is $0$ at $0$ and behaves like a log for large values
+- A **sample** of size $N$ is $X = [x_1, \dots, x_N]$. Then
 
-::: {.panel-tabset}
-
-### Python
-
-```{python}
-#| label: py-ihs
-print((df["n_reviews"] == 0).mean())      # share of listings with no reviews
-df["ihs_reviews"] = np.arcsinh(df["n_reviews"])
-fig, ax = plt.subplots(1, 2, figsize=(9, 3.2))
-sns.histplot(df["n_reviews"], ax=ax[0])
-sns.histplot(df["ihs_reviews"], ax=ax[1])
-plt.show()
-```
-
-### R
-
-```{r}
-#| label: r-ihs
-mean(df$n_reviews == 0)                   # share of listings with no reviews
-df$ihs_reviews <- asinh(df$n_reviews)
-par(mfrow = c(1, 2))
-hist(df$n_reviews, main = "n_reviews")
-hist(df$ihs_reviews, main = "arcsinh(n_reviews)")
-```
-
-:::
-
-## Statistics
-
-- The histogram is great
-- The histogram is complicated
-- To summarize variables, we often use **statistics** to capture information about the histogram in a handful of numbers
-
-## Statistics
-
-- A **sample** is a set of values drawn for some variable.
-- We usually denote a **sample of size $N$** as a list/vector, $X = [ x_1, x_2, ..., x_N]$
-- The **sample mean** is a measure of central tendency of a variable $X$:
 $$
-\bar{x} = \frac{x_1 + x_2 + ... + x_N}{N} = \frac{1}{N} \sum_{i=1}^N x_i
-$$
-- The **sample variance** is a measure of variation of a variable $X$:
-$$
-s^2 = \frac{(x_1-\bar{x})^2 + (x_2-\bar{x})^2 + ... + (x_N-\bar{x})^2}{N} =  \dfrac{1}{N} \sum_{i=1}^N (x_i - \bar{x})^2
-$$
-- The **sample standard deviation** is a measure of variation of a variable $X$:
-$$
-s = \sqrt{ \dfrac{1}{N} \sum_{i=1}^N (x_i - \bar{x})^2 }
+\bar{x} = \frac{1}{N} \sum_{i=1}^N x_i, \qquad
+s^2 = \frac{1}{N} \sum_{i=1}^N (x_i - \bar{x})^2, \qquad
+s = \sqrt{s^2}
 $$
 
-## Statistics
-
-- Of course, we can use software to compute these:
-
-| Python | R | Usage |
-| :---: | :---: | :---:|
-| `df[var].describe()` | `summary(df[[var]])` | Standard summary |
-| `df[var].mean()` | `mean(df[[var]], na.rm = TRUE)` | Mean |
-| `df[var].var()` | `var(df[[var]], na.rm = TRUE)` | Variance |
-| `df[var].std()` | `sd(df[[var]], na.rm = TRUE)` | Standard Deviation |
-
-- **Careful:** pandas and R divide by $N-1$, not $N$, so they differ slightly from the formula above. The difference vanishes as $N$ grows.
-
-## Statistics
+- **Careful:** pandas and R divide the variance by $N-1$, not $N$. The difference vanishes as $N$ grows.
 
 ::: {.panel-tabset}
 
@@ -291,7 +183,6 @@ x = df["price"]
 print(x.describe())
 print("var, divide by N-1:", x.var())
 print("var, divide by N  :", x.var(ddof=0))
-print("by hand           :", ((x - x.mean()) ** 2).mean())
 ```
 
 ### R
@@ -308,17 +199,8 @@ cat("var, divide by N  :", mean((x - mean(x))^2), "\n")
 
 ## Kernel Density Plots
 
-- The classic histogram has some flaws; namely, the number of bins is not easy to select, and the apparent results can vary depending on the number of bins
-- The alternative is to fix a particular $x_0$, weight the points around it by distance, and average; this is called a **kernel density estimator (kde)**
-
-| Python | R | Usage |
-| :---: | :---: | :---:|
-| `df[var].plot.kde()` | `plot(density(df[[var]]))` | Basic KDE plot |
-| `sns.kdeplot(df[var])` | `ggplot(df, aes(x = price)) + geom_density()` | Fancier KDE plot |
-
-## Kernel Density Plots
-
-- The bandwidth plays the role the number of bins did: small is spiky, large is over-smoothed
+- Histograms depend on the bins. Instead, put a small bump on every data point and add them up: a **kernel density estimate**
+- The **bandwidth** plays the role of bin width: small is spiky, large is over-smoothed
 
 ::: {.panel-tabset}
 
@@ -346,72 +228,188 @@ ggplot(df, aes(x = log_price)) +
 
 :::
 
-## Always, always, always, look at your data
+## The ECDF
 
-<img
-  src="./images/lawyerSalaries2018.jpg"
-  style="width:70%; max-width:none;"
-  alt="Histogram of entry-level lawyer salaries."
-/>
+- No bins, no bandwidth: at each $x$, plot the share of observations at or below $x$
 
-- How *useful* is it to say, "The average yearly salary of a lawyer is about \$100k?"
-- Statistics can be incredibly misleading
+$$
+\hat{F}_N(x) = \frac{1}{N} \sum_{i=1}^N \mathbf{1}\{x_i \le x\}
+$$
 
-# Analyzing Multiple Variables
-
-## Conditioning Categorically
-
-- We often want to understand how one variable $Y$ behaves as another variable $X$ is varied
-- If $Y$ is numerical and $X$ is categorical, there is a very nice way to do this, very easily: Plot a different KDE for each category
-- This is an extremely powerful way to make expressive visualizations
-
-| Python | R | Usage |
-| :---: | :---: | :---:|
-| `sns.kdeplot(data=df, x=var, hue=cat, common_norm=False)` | `ggplot(df, aes(x = .data[[var]], color = .data[[cat]])) + geom_density()` | Conditional KDE Plot |
-
-## Conditioning Categorically
+- It rises from 0 to 1 with a jump at every value in the data (pandas has no ECDF method; use seaborn)
 
 ::: {.panel-tabset}
 
 ### Python
 
 ```{python}
-#| label: py-kde-cond
-sns.kdeplot(data=df, x="log_price", hue="room_type", common_norm=False)
+#| label: py-ecdf
+sns.ecdfplot(df["price"])
+plt.xlim(0, 1000)
 plt.show()
 ```
 
 ### R
 
 ```{r}
-#| label: r-kde-cond
-ggplot(df, aes(x = log_price, color = room_type)) + geom_density()
+#| label: r-ecdf
+ggplot(df, aes(x = price)) + stat_ecdf() + coord_cartesian(xlim = c(0, 1000))
 ```
 
 :::
 
-## Conditioning Categorically
+## Median and Quantiles
 
-- We can do the same kind of thing above with statistics instead of graphs
-- Let `var` be the variable of interest, and `cat` a categorical variable
-
-| Python | R | Usage |
-| :---: | :---: | :---:|
-| `df.loc[:, [var, cat]].groupby(cat).mean()` | `aggregate(df[[var]], list(df[[cat]]), mean, na.rm = TRUE)` | Groupby calculation |
+- The **$q$-quantile**: the value with a share $q$ of the data below it. Go up the ECDF to height $q$, then across and down. The **median** is the .5-quantile
+- The median is **robust**: changing extreme values barely moves it, but can move the mean a lot
+- The **five-number summary**: min, .25, .5 (median), .75, max
 
 ::: {.panel-tabset}
 
 ### Python
 
 ```{python}
-#| label: py-groupby
-df.loc[:, ["price", "room_type"]].groupby("room_type").mean()
+#| label: py-robust
+x = df["price"]
+x_new = pd.concat([x, pd.Series([1_000_000])])      # add one absurd listing
+print("mean  :", round(x.mean(), 2), "->", round(x_new.mean(), 2))
+print("median:", x.median(), "->", x_new.median())
+print(np.nanquantile(x, [0, .25, .5, .75, 1]))      # five-number summary
 ```
 
 ### R
 
 ```{r}
-#| label: r-groupby
+#| label: r-robust
+x <- df$price
+x_new <- c(x, 1e6)                                  # add one absurd listing
+cat("mean  :", round(mean(x), 2), "->", round(mean(x_new), 2), "\n")
+cat("median:", median(x), "->", median(x_new), "\n")
+quantile(x, c(0, .25, .5, .75, 1), na.rm = TRUE)    # five-number summary
+```
+
+:::
+
+## Always, always, always, look at your data
+
+<img
+  src="./images/lawyerSalaries2018.jpg"
+  style="width:60%; max-width:none;"
+  alt="Histogram of entry-level lawyer salaries."
+/>
+
+- How *useful* is it to say, "The average yearly salary of a lawyer is about \$100k?"
+- Statistics can be incredibly misleading
+
+# Outliers
+
+## Boxplots and Whiskers
+
+- The **interquartile range** is $IQR = Q_{.75} - Q_{.25}$: the spread of the middle 50%, robust to extreme values
+- A **boxplot** draws the five-number summary. Points beyond $Q_{.75} + 1.5\,IQR$ or $Q_{.25} - 1.5\,IQR$ are plotted individually as "outliers", though that word is squishy
+
+::: {.panel-tabset}
+
+### Python
+
+```{python}
+#| label: py-whiskers
+q25, q75 = np.nanquantile(df["price"], [.25, .75])
+iqr = q75 - q25
+upper_whisker = q75 + 1.5 * iqr
+lower_whisker = q25 - 1.5 * iqr
+print(iqr, lower_whisker, upper_whisker)
+sns.boxplot(x=df["price"])
+plt.show()
+```
+
+### R
+
+```{r}
+#| label: r-whiskers
+q <- quantile(df$price, c(.25, .75), na.rm = TRUE)
+iqr <- q[[2]] - q[[1]]
+upper_whisker <- q[[2]] + 1.5 * iqr
+lower_whisker <- q[[1]] - 1.5 * iqr
+c(iqr, lower_whisker, upper_whisker)
+ggplot(df, aes(x = price)) + geom_boxplot()
+```
+
+:::
+
+## Handling Outliers
+
+- Outliers are data: hurricanes and market crashes are extreme, and we care about them. But a Ferrari in a used-Honda dataset may not belong
+- Three strategies:
+    1. **Drop** them (a handful of extreme values)
+    2. **Winsorize**: round values outside the whiskers to the nearest whisker (many moderate outliers)
+    3. **Transform**: take a log or arcsinh (a long smooth tail)
+
+::: {.panel-tabset}
+
+### Python
+
+```{python}
+#| label: py-winsor
+df["price_is_outlier"] = ((df["price"] < lower_whisker) |
+                          (df["price"] > upper_whisker)).astype(int)
+df["price_winsorize"] = np.clip(df["price"], lower_whisker, upper_whisker)
+print(df["price_is_outlier"].sum(), "outliers,", round(df["price_is_outlier"].mean() * 100, 1), "%")
+print("mean before:", round(df["price"].mean(), 2), " after:", round(df["price_winsorize"].mean(), 2))
+
+fig, ax = plt.subplots(1, 3, figsize=(10, 3))
+sns.boxplot(x=df["price"], ax=ax[0]).set_title("raw")
+sns.boxplot(x=df["price_winsorize"], ax=ax[1]).set_title("winsorized")
+sns.boxplot(x=df["log_price"], ax=ax[2]).set_title("log")
+plt.tight_layout()
+plt.show()
+```
+
+### R
+
+```{r}
+#| label: r-winsor
+df$price_is_outlier <- as.integer(df$price < lower_whisker | df$price > upper_whisker)
+df$price_winsorize <- pmin(pmax(df$price, lower_whisker), upper_whisker)
+cat(sum(df$price_is_outlier), "outliers,", round(mean(df$price_is_outlier) * 100, 1), "%\n")
+cat("mean before:", round(mean(df$price), 2), " after:", round(mean(df$price_winsorize), 2), "\n")
+
+par(mfrow = c(1, 3))
+boxplot(df$price, horizontal = TRUE, main = "raw")
+boxplot(df$price_winsorize, horizontal = TRUE, main = "winsorized")
+boxplot(df$log_price, horizontal = TRUE, main = "log")
+```
+
+:::
+
+# Two Variables
+
+## Comparing Groups
+
+- Numeric $Y$ by categorical $X$: draw a density (or **violin**, a density mirrored around a boxplot) for each category, or compute a statistic for each
+
+::: {.panel-tabset}
+
+### Python
+
+```{python}
+#| label: py-groups
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.4))
+sns.kdeplot(data=df, x="log_price", hue="room_type", common_norm=False, ax=ax[0])
+sns.violinplot(data=df, x="room_type", y="log_price", inner="quart", fill=False, ax=ax[1])
+plt.tight_layout()
+plt.show()
+print(df.loc[:, ["price", "room_type"]].groupby("room_type").mean())
+```
+
+### R
+
+```{r}
+#| label: r-groups
+ggplot(df, aes(x = log_price, color = room_type)) + geom_density()
+ggplot(df, aes(x = room_type, y = log_price)) +
+  geom_violin() +
+  geom_boxplot(width = .1, outlier.shape = NA)
 df |>
   group_by(room_type) |>
   summarize(mean_price = mean(price, na.rm = TRUE))
@@ -419,20 +417,14 @@ df |>
 
 :::
 
-## Scatter Plot
+## Scatter Plots and Correlation
 
-- With the hued KDE, we conditioned a numerical on a categorical
-- If we condition a numerical $Y$ on a numerical $X$, we get: A scatterplot
-- Precisely, we have a set of points $(x_i, y_i)$, and plot them on the same graph
-- This gives us a sense of how $Y$ varies with $X$
+- Numeric $Y$ by numeric $X$: a **scatterplot**. With many points, use transparency
+- **Covariance** and **correlation** measure *linear* association:
 
-| Python | R | Usage |
-| :---: | :---: | :---:|
-| `sns.scatterplot(x=df[var_x], y=df[var_y], alpha=.1)` | `ggplot(df, aes(x = .data[[var_x]], y = .data[[var_y]])) + geom_point(alpha = .1)` | Scatter plot |
-
-## Scatter Plot
-
-- With 30,000 points, a low `alpha` (transparency) shows where the points pile up
+$$
+c_{XY} = \frac{1}{N} \sum_{i=1}^N (x_i-\bar{x})(y_i-\bar{y}), \qquad r_{XY} = \frac{c_{XY}}{s_X s_Y} \in [-1, 1]
+$$
 
 ::: {.panel-tabset}
 
@@ -442,6 +434,8 @@ df |>
 #| label: py-scatter
 sns.scatterplot(data=df, x="rating", y="log_price", alpha=.1)
 plt.show()
+var_list = ["price", "beds", "n_reviews", "rating"]
+print(df.loc[:, var_list].corr(numeric_only=True).round(3))
 ```
 
 ### R
@@ -449,74 +443,7 @@ plt.show()
 ```{r}
 #| label: r-scatter
 ggplot(df, aes(x = rating, y = log_price)) + geom_point(alpha = .1)
-```
-
-:::
-
-## Covariance
-
-- What is the linear association between two variables?
-- We do something like the variance, but interacting the two variables together:
-$$
-\hat{c}_{XY} = \frac{(x_1-\bar{x})(y_1-\bar{y})+ (x_2-\bar{x})(y_2-\bar{y})+...+(x_N-\bar{x})(y_N-\bar{y})}{N}
-$$
-- This only captures **linear association**: We can find examples of non-linear association where the "positive" and "negative" parts cancel out to zero, suggesting no association at all (e.g. $y = x^2 + \varepsilon$, with $x$ between $-1$ and $+1$)
-- Let `var_list = [var_1, var_2, ...]` be a list of variables for which we want covariances
-
-| Python | R | Usage |
-| :---: | :---: | :---:|
-| `df.loc[:, var_list].cov(numeric_only=True)` | `cov(df[var_list], use = "pairwise.complete.obs")` | Covariance Matrix |
-
-## Covariance
-
-::: {.panel-tabset}
-
-### Python
-
-```{python}
-#| label: py-cov
-var_list = ["price", "beds", "n_reviews", "rating"]
-df.loc[:, var_list].cov(numeric_only=True)
-```
-
-### R
-
-```{r}
-#| label: r-cov
 var_list <- c("price", "beds", "n_reviews", "rating")
-cov(df[var_list], use = "pairwise.complete.obs")
-```
-
-:::
-
-## Correlation
-
-- Covariance is useful, but it is hard to interpret across pairs because the units vary
-- To normalize it, we often look at the correlation instead:
-$$
-r_{XY}= \dfrac{c_{XY}}{s_X s_Y}
-$$
-- This number must be between -1 and 1, and it gives a normalized summary of how strongly each $Y$ and $X$ are linearly related
-
-| Python | R | Usage |
-| :---: | :---: | :---:|
-| `df.loc[:, var_list].corr(numeric_only=True)` | `cor(df[var_list], use = "pairwise.complete.obs")` | Correlation Matrix |
-
-## Correlation
-
-::: {.panel-tabset}
-
-### Python
-
-```{python}
-#| label: py-corr
-df.loc[:, var_list].corr(numeric_only=True).round(3)
-```
-
-### R
-
-```{r}
-#| label: r-corr
 round(cor(df[var_list], use = "pairwise.complete.obs"), 3)
 ```
 
@@ -553,20 +480,9 @@ ggplot(data.frame(x, y), aes(x, y)) + geom_point(alpha = .4)
 
 :::
 
-## Contingency Table
+## Contingency Tables
 
-- We've covered numerical by categorical and numerical by numerical
-- What about categorical by categorical?
-- We can make a table with the labels for each of the variables along the side and top, and tabulate the number of co-occurrences in the table
-- This is more interpretable if we normalize, so we can see the proportions of counts in each of the cases
-
-| Python | R | Usage |
-| :---: | :---: | :---:|
-| `pd.crosstab(df[var_1], df[var_2])` | `table(df[[var_1]], df[[var_2]])` | Raw contingency table |
-| `pd.crosstab(df[var_1], df[var_2], dropna=True, normalize=True)` | `prop.table(table(df[[var_1]], df[[var_2]]))` | Crosstabulate and normalize |
-| `pd.crosstab(df[var_1], df[var_2], margins=True, dropna=True, normalize=True)` | `addmargins(prop.table(table(df[[var_1]], df[[var_2]])))` | Add margins |
-
-## Contingency Table
+- Categorical by categorical: tabulate the co-occurrences, and normalize to see proportions
 
 ::: {.panel-tabset}
 
@@ -575,8 +491,7 @@ ggplot(data.frame(x, y), aes(x, y)) + geom_point(alpha = .4)
 ```{python}
 #| label: py-crosstab
 print(pd.crosstab(df["room_type"], df["neighbourhood"]))
-pd.crosstab(df["room_type"], df["neighbourhood"], margins=True, dropna=True,
-            normalize=True).round(3)
+pd.crosstab(df["room_type"], df["neighbourhood"], margins=True, normalize=True).round(3)
 ```
 
 ### R
@@ -592,7 +507,6 @@ round(addmargins(prop.table(tab)), 3)
 
 ## Exercise
 
-- Pick a numeric variable of interest in the data (other than `price`)
-- Plot its histogram and a KDE. Is it skewed? Would a log or `arcsinh` help?
-- Compare its mean across a categorical variable, and plot a KDE for each category
-- Find its correlation with the other numeric variables
+- Pick a numeric variable in the data other than `price`
+- Plot its histogram, ECDF and boxplot. Is it skewed? Does it have outliers? Would you drop, winsorize, or transform?
+- Compare it across a categorical variable, and find its correlation with the other numeric variables

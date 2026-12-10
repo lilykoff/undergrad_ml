@@ -5,6 +5,7 @@
 #   also:    extra lecture folders to link slides for
 #   type:    lab or break (changes how the row is shown)
 #   data:    link to the data, e.g. "https://zenodo.org/records/..." or a repo file like "labs/donations.csv"
+#   notes:   list of extra links, each {label, path}, e.g. board notes PDFs in board_notes/
 #   pdf:     lab question sheet, e.g. "labs/01_donations.pdf" (put the file in labs/)
 # Leave data or pdf as "" until ready: the link shows greyed out as "not posted yet".
 # Any session can get a data link, not just labs.
@@ -16,8 +17,8 @@
 
 - unit: Data Cleaning and EDA 
   sessions: 
-    - {date: "Mon Jan 25", topic: "Exploratory Data Analysis", lecture: 01_eda}
-    - {date: "Wed Jan 27", topic: "Data Visualization", lecture: 02_visualization}
+    - {date: "Mon Jan 25", topic: "Exploratory Data Analysis and Visualization", notes: [{label: "Board notes: EDA", path: "board_notes/01_eda_board_notes.pdf"}, {label: "Board notes: Visualization", path: "board_notes/02_visualization_board_notes.pdf"}]}
+    - {date: "Wed Jan 27", topic: "EDA and Visualization in Python and R", lecture: 01_eda}
     - {date: "Fri Jan 29", topic: "Donations: What institutions give the most money", type: lab, data: "", pdf: "" }
 
 - unit: Making Predictions

@@ -40,19 +40,20 @@ Coding sessions link to the lecture slides and the notebook on GitHub, and labs 
         {%- else -%}{{ s.topic }}{%- endif -%}
       </td>
       <td>
-        {%- if s.lecture -%}{% include lecture_links.html id=s.lecture %}{%- endif -%}
+        {%- for n in s.notes -%}{%- unless forloop.first %}<br>{% endunless -%}<a href="{{ n.path | relative_url }}">{{ n.label }}</a>{%- endfor -%}
+        {%- if s.lecture -%}{%- if s.notes %}<br>{% endif -%}{% include lecture_links.html id=s.lecture %}{%- endif -%}
         {%- for x in s.also -%}<br><a href="{{ 'lectures/' | append: x | append: '/' | append: x | append: '.slides.html' | relative_url }}">{{ x }} slides</a>{%- endfor -%}
         {%- if s.data and s.data != "" -%}
-          {%- if s.lecture %} · {% endif -%}
+          {%- if s.lecture or s.notes %} · {% endif -%}
           {%- if s.data contains "://" -%}<a href="{{ s.data }}">Data</a>
           {%- else -%}<a href="{{ s.data | relative_url }}">Data</a>{%- endif -%}
         {%- elsif s.data == "" -%}
-          {%- if s.lecture %} · {% endif -%}<span class="tbd" title="Not posted yet">Data</span>
+          {%- if s.lecture or s.notes %} · {% endif -%}<span class="tbd" title="Not posted yet">Data</span>
         {%- endif -%}
         {%- if s.pdf and s.pdf != "" -%}
-          {%- if s.lecture or s.data %} · {% endif -%}<a href="{{ s.pdf | relative_url }}" download>Lab questions (PDF)</a>
+          {%- if s.lecture or s.data or s.notes %} · {% endif -%}<a href="{{ s.pdf | relative_url }}" download>Lab questions (PDF)</a>
         {%- elsif s.pdf == "" -%}
-          {%- if s.lecture or s.data %} · {% endif -%}<span class="tbd" title="Not posted yet">Lab questions (PDF)</span>
+          {%- if s.lecture or s.data or s.notes %} · {% endif -%}<span class="tbd" title="Not posted yet">Lab questions (PDF)</span>
         {%- endif -%}
       </td>
     </tr>
