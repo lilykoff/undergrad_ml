@@ -17,7 +17,7 @@
 
 - unit: Data Cleaning and EDA 
   sessions: 
-    - {date: "Mon Jan 25", topic: "Exploratory Data Analysis and Visualization", notes: [{label: "Board notes: EDA", path: "board_notes/01_eda_board_notes.pdf"}, {label: "Board notes: Visualization", path: "board_notes/02_visualization_board_notes.pdf"}]}
+    - {date: "Mon Jan 25", topic: "Exploratory Data Analysis and Visualization", notes: [{label: "Board notes (PDF)", path: "board_notes/eda_visualization_board_notes.pdf"}]}
     - {date: "Wed Jan 27", topic: "EDA and Visualization in Python and R", lecture: 01_eda}
     - {date: "Fri Jan 29", topic: "Donations: What institutions give the most money", type: lab, data: "", pdf: "" }
 

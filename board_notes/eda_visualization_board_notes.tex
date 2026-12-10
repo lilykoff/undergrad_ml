@@ -3,6 +3,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{enumitem}
 \usepackage[most]{tcolorbox}
+\usepackage{booktabs}
 \usepackage{tikz}
 \setlist{itemsep=2pt,topsep=3pt}
 \setlength{\parindent}{0pt}
@@ -11,9 +12,11 @@
 \newtcolorbox{key}{colback=black!4,colframe=black!55,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
 \newcommand{\ind}{\mathbf{1}}
 \newcommand{\xb}{\bar{x}}
+\newcommand{\yb}{\bar{y}}
 \newcommand{\IQR}{\mathrm{IQR}}
+\newcommand{\partheading}[1]{\vspace{0.5em}{\Large\bfseries #1}\par\vspace{0.2em}\hrule\vspace{0.3em}}
 
-\title{\vspace{-1.5em}Visualization: ECDFs, Quantiles, Outliers\\[-2pt]\large Board Notes}
+\title{\vspace{-1.5em}Exploratory Data Analysis and Visualization\\[-2pt]\large Board Notes}
 \author{Foundations of Machine Learning}
 \date{}
 
@@ -21,10 +24,132 @@
 \maketitle
 \vspace{-2.5em}
 
+\partheading{Part I: Exploratory Data Analysis}
+
+\textbf{Setup.} A \emph{sample} of size $N$ is a list $X=[x_1,\dots,x_N]$. A second variable is $Y=[y_1,\dots,y_N]$, paired observation by observation.
+
+%------------------------------------------------------------
+\section*{1. The histogram}
+Choose $B$ bins of width $\Delta=\dfrac{x_{\max}-x_{\min}}{B}$. Bin $k$ is
+\[
+I_k=\big[x_{\min}+(k-1)\Delta,\; x_{\min}+k\Delta\big)\qquad(\text{last bin closed on the right}).
+\]
+\begin{key}
+Count: $n_k=\sum_{i=1}^N \ind\{x_i\in I_k\}$. Every point is in exactly one bin, so $\sum_k n_k=N$.\\[2pt]
+Relative frequency: $n_k/N$. \quad Density height: $\dfrac{n_k}{N\Delta}$, so that total area $=\sum_k \dfrac{n_k}{N\Delta}\Delta=1$.
+\end{key}
+\textbf{Problem:} the picture depends on $B$. Too few bins hides structure; too many gives spikes.
+
+%------------------------------------------------------------
+\section*{2. Long tails: log and inverse hyperbolic sine}
+Right-skewed data: most values small, a few huge. Take logs because they turn multiplication into addition: $\ln(10x)=\ln x+\ln 10$.
+
+\begin{center}
+\begin{tabular}{r|cccc}
+$x$ & 10 & 100 & 1000 & 10000\\ \hline
+$\ln x$ & 2.30 & 4.61 & 6.91 & 9.21
+\end{tabular}
+\end{center}
+Each factor of 10 adds the same $2.30$, so a long tail becomes evenly spread. But $\ln x$ needs $x>0$. If there are zeros:
+\[
+\operatorname{arcsinh}(x)=\ln\!\big(x+\sqrt{x^2+1}\big).
+\]
+\begin{key}
+Small $x$: $\operatorname{arcsinh}(x)\approx x$ \quad (Taylor: $x-x^3/6+\cdots$). So $\operatorname{arcsinh}(0)=0$.\\[2pt]
+Large $x$: $\sqrt{x^2+1}\approx x$, so $\operatorname{arcsinh}(x)\approx\ln(2x)=\ln 2+\ln x$.\\[2pt]
+Check: $\operatorname{arcsinh}(1000)=7.6009$ and $\ln(2000)=7.6009$.
+\end{key}
+Reading: arcsinh acts like the identity near zero and like a log far from zero.
+
+%------------------------------------------------------------
+\section*{3. Mean, variance, standard deviation}
+\[
+\xb=\frac1N\sum_{i=1}^N x_i,\qquad
+s^2=\frac1N\sum_{i=1}^N (x_i-\xb)^2,\qquad
+s=\sqrt{s^2}.
+\]
+\textbf{Why the mean?} It is the number closest to the data in the squared-error sense. Let $f(c)=\sum_i (x_i-c)^2$. Then
+\[
+f'(c)=-2\sum_i (x_i-c)=0\;\Longrightarrow\; \sum_i x_i=Nc\;\Longrightarrow\; c=\xb,
+\]
+and $f''(c)=2N>0$, so this is a minimum. In particular $\sum_i(x_i-\xb)=0$: deviations balance.
+
+\textbf{Shortcut.} Expand the square:
+\[
+s^2=\frac1N\sum_i\big(x_i^2-2x_i\xb+\xb^2\big)=\frac1N\sum_i x_i^2-2\xb^2+\xb^2=\frac1N\sum_i x_i^2-\xb^{\,2}.
+\]
+\textbf{Rescaling.} If $y_i=a+bx_i$ then $\yb=a+b\xb$ and $s_Y^2=b^2s_X^2$, $s_Y=|b|\,s_X$.
+
+\textbf{Example.} $X=[2,4,6,8]$: $\xb=5$; deviations $-3,-1,1,3$; squares $9,1,1,9$ sum to $20$. So $s^2=20/4=5$ and $s=\sqrt5\approx2.24$.
+
+\begin{key}
+\textbf{Warning (divide by what?).} Our formula divides by $N$. Software (\texttt{pandas} \texttt{.var()}, R \texttt{var()}) divides by $N-1$: here $20/3\approx6.67$. They agree closely when $N$ is large, but not on four numbers.
+\end{key}
+\textbf{Always look at the data.} Half the values $0$ and half $200$ gives $\xb=100$, yet no observation is anywhere near $100$. A summary is not the distribution.
+
+%------------------------------------------------------------
+\section*{4. Kernel density estimate}
+Instead of fixed bins, put a small bump on every data point and add them up. With bandwidth $h>0$ and kernel $K$:
+\[
+\hat f_h(x_0)=\frac{1}{Nh}\sum_{i=1}^N K\!\left(\frac{x_0-x_i}{h}\right),\qquad
+K(u)=\frac{1}{\sqrt{2\pi}}e^{-u^2/2}\ \ (\text{Gaussian}).
+\]
+\begin{key}
+Points near $x_0$ get large weight, points far away get little. \emph{Area is $1$:} substituting $u=(x-x_i)/h$ gives $\int\frac1hK\!\big(\frac{x-x_i}{h}\big)dx=\int K(u)\,du=1$, so $\int\hat f_h=\frac1N\cdot N\cdot1=1$.
+\end{key}
+The box kernel $K(u)=\tfrac12\ind\{|u|\le1\}$ gives $\hat f_h(x_0)=\dfrac{\#\{i:|x_i-x_0|\le h\}}{2hN}$: ``count the points within $h$'', a histogram centered at $x_0$. $h$ plays the role of bin width: small $h$ is spiky, large $h$ oversmooths.
+
+%------------------------------------------------------------
+\section*{5. Two variables}
+\textbf{Numeric $Y$ by categorical $X$.} For group $g$ with $n_g$ members, $\yb_g=\dfrac1{n_g}\sum_{i:\,g_i=g}y_i$. The overall mean is a weighted average of group means:
+\[
+\yb=\frac1N\sum_g\sum_{i\in g}y_i=\sum_g\frac{n_g}{N}\,\yb_g .
+\]
+\textbf{Covariance.}
+\[
+c_{XY}=\frac1N\sum_{i=1}^N(x_i-\xb)(y_i-\yb)=\frac1N\sum_i x_iy_i-\xb\,\yb,\qquad c_{XX}=s_X^2 .
+\]
+Positive when $x_i$ and $y_i$ tend to be above their means together. \textbf{Catch:} it only sees \emph{linear} association. Take $x\in\{-1,-\tfrac12,0,\tfrac12,1\}$ and $y=x^2$ (a perfect relationship!). Then $\xb=0$ and
+\[
+c_{XY}=\frac15\sum_i x_i^3-\xb\,\yb=\frac15\big(-1-\tfrac18+0+\tfrac18+1\big)-0=0 .
+\]
+\textbf{Correlation.}
+\[
+r_{XY}=\frac{c_{XY}}{s_Xs_Y}\in[-1,1].
+\]
+\emph{Why $|r|\le1$:} let $a_i=x_i-\xb$, $b_i=y_i-\yb$. Cauchy--Schwarz says $\big(\sum a_ib_i\big)^2\le\big(\sum a_i^2\big)\big(\sum b_i^2\big)$. Divide by $N^2$: $c_{XY}^2\le s_X^2s_Y^2$. Equality iff $b_i=\lambda a_i$, i.e.\ the points lie on a line.\\
+Units cancel: $r(a+bX,Y)=\operatorname{sign}(b)\,r(X,Y)$.
+
+\textbf{Example.} $X=[1,2,3,4]$, $Y=[2,1,4,3]$. $\xb=\yb=2.5$. Each of the four deviation products equals $.75$ (e.g.\ $(-1.5)(-.5)$), so $c_{XY}=3/4=.75$. Also $s_X^2=s_Y^2=(2.25+.25+.25+2.25)/4=1.25$. Hence $r=.75/1.25=0.6$.
+
+%------------------------------------------------------------
+\section*{6. Contingency tables (categorical by categorical)}
+Let $n_{ij}$ be the count with $X=i$, $Y=j$, and $n_{i\cdot}=\sum_jn_{ij}$, $n_{\cdot j}=\sum_in_{ij}$.
+\begin{align*}
+\text{joint: } p_{ij}&=\frac{n_{ij}}{N}, &
+\text{marginals: } p_{i\cdot}&=\frac{n_{i\cdot}}{N},\ \ p_{\cdot j}=\frac{n_{\cdot j}}{N},\\[2pt]
+\text{conditional: } p_{j\mid i}&=\frac{n_{ij}}{n_{i\cdot}}=\frac{p_{ij}}{p_{i\cdot}} .
+\end{align*}
+\begin{key}
+$X$ and $Y$ show \emph{no association} when $p_{ij}=p_{i\cdot}\,p_{\cdot j}$ in every cell (equivalently $p_{j\mid i}=p_{\cdot j}$ for every row $i$).
+\end{key}
+\begin{center}
+\begin{tabular}{l|cc|c}
+ & $A$ & $B$ & total\\\hline
+$X$ & 30 & 10 & 40\\
+$Y$ & 20 & 40 & 60\\\hline
+total & 50 & 50 & 100
+\end{tabular}
+\end{center}
+$p_{A\mid X}=30/40=0.75$ but $p_{A\mid Y}=20/60\approx0.33$, and $p_{XA}=0.30\ne p_{X\cdot}p_{\cdot A}=0.4\times0.5=0.20$. The rows differ, so there is association.
+
+\newpage
+\partheading{Part II: Visualization, ECDFs, Quantiles, Outliers}
+
 \textbf{Setup.} Sample $X=[x_1,\dots,x_N]$. Sorted values (\emph{order statistics}): $x_{(1)}\le x_{(2)}\le\cdots\le x_{(N)}$, so $x_{(1)}=\min$ and $x_{(N)}=\max$.
 
 %------------------------------------------------------------
-\section*{1. The empirical CDF}
+\section*{7. The empirical CDF}
 \[
 \hat F_N(x)=\frac{\#\{i:\ x_i\le x\}}{N}=\frac1N\sum_{i=1}^N\ind\{x_i\le x\}.
 \]
@@ -64,7 +189,7 @@ $\hat F_N$ & 0 & .2 & .6 & .8 & 1
 Filled dot = value at the jump (uses $\le$); open dot = the value just before. No bins or bandwidth: nothing to tune.
 
 %------------------------------------------------------------
-\section*{2. Quantiles}
+\section*{8. Quantiles}
 Invert the ECDF. For $q\in(0,1]$ the $q$-quantile is the smallest $x$ with at least a fraction $q$ of the data at or below it:
 \[
 Q(q)=\min\{x:\ \hat F_N(x)\ge q\}=x_{(\lceil Nq\rceil)}.
@@ -83,7 +208,7 @@ Example: $q=0.9$, $N=5$: $h=3.6$, so $Q=z_3+0.6(z_4-z_3)=4+0.6(7-4)=5.8$, not $7
 Different conventions, same idea; they agree closely for large $N$.
 
 %------------------------------------------------------------
-\section*{3. Five-number summary, median, robustness}
+\section*{9. Five-number summary, median, robustness}
 \[
 \min=Q(0),\quad Q_1=Q(.25),\quad \text{median}=Q(.5),\quad Q_3=Q(.75),\quad \max=Q(1).
 \]
@@ -100,7 +225,7 @@ Moving one point by $\Delta$ moves the mean by $\Delta/N$, with no limit as $\De
 \end{key}
 
 %------------------------------------------------------------
-\section*{4. IQR, boxplots, and ``outliers''}
+\section*{10. IQR, boxplots, and ``outliers''}
 \[
 \IQR=Q_3-Q_1\quad(\text{contains the middle }50\%\text{ of the data}).
 \]
@@ -121,7 +246,7 @@ About $0.7\%$ of perfectly ordinary Normal data is flagged, roughly $1$ point in
 \textbf{Example (Airbnb prices, $N=30{,}478$).} $Q_1=80$, $Q_3=195$, so $\IQR=115$, $U=195+172.5=367.5$, $L=80-172.5=-92.5$. No price can be below $L$ (the minimum is $10$), so every flagged point is a high price: $1{,}518$ listings ($5.0\%$). That is far more than $0.7\%$: the data have a heavy right tail.
 
 %------------------------------------------------------------
-\section*{5. Handling outliers}
+\section*{11. Handling outliers}
 Outliers are data. Hurricanes and crashes are extreme \emph{and important}. A Ferrari in a used-Honda dataset may be out of scope. Three options:
 \begin{enumerate}[label=\arabic*.]
 \item \textbf{Drop} observations with $x_i<L$ or $x_i>U$.
@@ -141,7 +266,7 @@ A handful of extreme values: drop. A long smooth tail: transform. Many moderate 
 \end{key}
 
 %------------------------------------------------------------
-\section*{6. Violin plot}
+\section*{12. Violin plot}
 A violin draws the KDE $\hat f_h(x)$ and its mirror image $-\hat f_h(x)$ around a center line, then marks the quartiles inside: it is the boxplot (summary) and the density (shape) in one picture.
 
 \end{document}
