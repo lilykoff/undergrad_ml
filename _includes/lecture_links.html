@@ -1,4 +1,10 @@
 {%- assign id = include.id -%}
+{%- assign lec = site.data.lectures | where: "id", id | first -%}
 {%- assign path = "lectures/" | append: id | append: "/" | append: id -%}
+{%- if lec.qmd -%}
+<a href="{{ path | append: '.html' | relative_url }}">Slides</a> ·
+<a href="https://github.com/{{ site.repo }}/blob/{{ site.branch }}/{{ path }}.qmd">Notebook</a>
+{%- else -%}
 <a href="{{ path | append: '.slides.html' | relative_url }}">Slides</a> ·
 <a href="https://github.com/{{ site.repo }}/blob/{{ site.branch }}/{{ path }}.ipynb">Notebook</a>
+{%- endif -%}

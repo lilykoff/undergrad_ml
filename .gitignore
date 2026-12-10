@@ -1,2 +1,9 @@
 data/*
 data.zip
+.Rproj.user
+.DS_Store
+.Rhistory
+*.DS_Store
+lectures_cp/*
+lectures_old/*
+_data*

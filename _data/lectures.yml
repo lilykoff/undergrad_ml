@@ -1,5 +1,5 @@
 # One entry per folder in lectures/. Used on the Lectures page.
-- { id: 00_wrangling, title: "Data wrangling", data: "" }
+- { id: 00_wrangling, title: "Data wrangling", data: "", qmd: true }
 - { id: 01_eda, title: "Exploratory data analysis", data: "" }
 - { id: 02_visualization, title: "Visualization: ECDFs, quantiles, outliers", data: "" }
 - { id: 03_knn_classification, title: "k-nearest neighbor classification", data: "cars_env" }

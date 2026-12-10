@@ -1,0 +1,467 @@
+---
+title: "Data Wrangling"
+subtitle: "`! git clone https://github.com/ds4e/wrangling`"
+format:
+  revealjs:
+    slide-level: 2
+    code-line-numbers: false
+    scrollable: true      # slides taller than the screen scroll instead of clipping
+    code-overflow: scroll # long code lines scroll sideways instead of wrapping
+engine: knitr
+execute:
+  echo: true
+  warning: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+# Python chunks run through reticulate under the knitr engine.
+# Run this document from inside lectures/00_wrangling/ so ../../data/ resolves.
+library(reticulate)
+# Tell reticulate which Python packages we need. It builds a temporary
+# environment with them, so nothing has to be installed by hand.
+# This must run BEFORE any Python code starts in the R session.
+py_require(c("pandas", "numpy", "skimpy", "pyarrow"))
+library(readr)
+library(dplyr)
+```
+
+## Data Wrangling
+
+- Today, we just want to open the data and learn the basic steps of interacting with it
+- Before we can do even the most basic analysis, there's typically a lot of work to get the data in a state where it can be used
+- This kind of pre-analysis cleaning and management is called **Data Wrangling** or **Data Cleaning**
+- Every step below is shown twice: **Python** (pandas) and **R** (tidyverse / base R). Use the tabs.
+
+## Data Wrangling
+
+- According to a survey by CloudFlower and popularized by Forbes, about 82% of data scientists' time is spent on cleaning and organizing data:
+
+![Time use](./images/timespent.jpg)
+
+"76% of data scientists view data preparation as the least enjoyable part of their work."
+
+## Files Containing Data
+
+- These are the most common file formats I am aware of, and what programs or languages created them:
+
+| File Format Extension | Likely Source |
+| :---: | :---:|
+|.csv | Any |
+|.Rda, .Rdata | R |
+|.dat | SAS |
+|.sav | SPSS |
+|.dta | Stata |
+|.mat | MATLAB |
+|.xls, .xlsx | Excel |
+|.json | JavaScript Object Notation|
+|.parquet | Apache parquet format|
+|.orc | Optimized Row Columnar, for big data |
+
+## Files Containing Data
+
+- Unless you have a good reason, .csv is probably the most accessible format for most people
+- More modern formats like parquet and orc save space by storing values in a clever way. If a column is just 0's and 1's with mostly 0's for example, they'll just track the indices where a 1 appears, rather than storing the whole column.
+
+## Codebooks
+
+- Data come with documentation, which I am going to generically call a *codebook* or a *data dictionary*
+- It might be a formal codebook, or it might just be the survey itself that respondents filled out, or it might just be the html/javascript code that created the web page that captured the responses
+- It's easy to make mistakes without a codebook:
+    - `Employees` might be a `True/False` about whether the firm has any employees at all, or it might be the number of employees it employs, and so on
+
+## Opening Data
+
+- In order to work with our data, we need software that handles dataframes. Neither language is quite set up for this out of the box: Python needs `pandas`, and R needs `readr` (or the whole `tidyverse`).
+
+::: {.panel-tabset}
+
+### Python
+
+```{python}
+#| label: py-import
+import pandas as pd
+```
+
+### R
+
+```{r}
+#| label: r-import
+library(readr)
+```
+
+:::
+
+## Opening Data: Common Cases
+
+::: {.panel-tabset}
+
+### Python
+
+| Method | Usage |
+| :---: | :---:|
+| `df = pd.read_csv(path)` | Open a generic .csv |
+| `df = pd.read_csv(<filename>, encoding='latin1')` | Warning about UTF-8 encoding |
+| `df = pd.read_csv(<filename>, sep='\t')` | Tab-separated file (or pipe `\|`, etc.) |
+| `df = pd.read_parquet(<filename>, engine='fastparquet')` | Open parquet file; `pip install fastparquet` if necessary |
+
+### R
+
+| Method | Usage |
+| :---: | :---:|
+| `df <- read_csv(path)` | Open a generic .csv |
+| `df <- read_csv(<filename>, locale = locale(encoding = "latin1"))` | Warning about UTF-8 encoding |
+| `df <- read_tsv(<filename>)`, `read_delim(<filename>, delim = "\|")` | Tab-separated file (or pipe, etc.) |
+| `df <- arrow::read_parquet(<filename>)` | Open parquet file; `install.packages("arrow")` if necessary |
+
+:::
+
+## Opening Data: Load `airbnb_hw.csv`
+
+::: {.panel-tabset}
+
+### Python
+
+```{python}
+#| label: py-load
+df = pd.read_csv("../../data/airbnb_hw.csv")
+```
+
+### R
+
+```{r}
+#| label: r-load
+df <- read_csv("../../data/airbnb_hw.csv")
+```
+
+:::
+
+## Data
+
+- A data point or datum is the intersection of three things:
+    1. **Observation**: The person, place, or thing being considered
+    2. **Variable**: A **numeric** (price, age) or **categorical** (color, brand) representation of some aspect of the observation
+    3. **Value**: The **number** (for numeric) or **label** (for categorical) recorded
+- A collection of observations is typically represented in a **dataframe**: An $N$-observations by $L$-variables rectangular matrix of information
+- So we can have `car = (price, age, color, brand)`, or `patient = (blood_pressure, A1C, creatine_phosphokinase)`, etc.
+
+## Summarizing the Data Frame
+
+- What are the basic features of the data frame?
+
+| Python | R | Usage |
+| :---: | :---: | :---:|
+| `df.shape` | `dim(df)` | Number of rows and columns |
+| `df.columns` | `names(df)` | Names of the variables |
+| `df.dtypes` | `sapply(df, class)` or `glimpse(df)` | Types of the variables |
+| `df.head(n)` | `head(df, n)` | First $n$ rows |
+| `df.tail(n)` | `tail(df, n)` | Last $n$ rows |
+
+## Summarizing the Data Frame
+
+::: {.panel-tabset}
+
+### Python
+
+```{python}
+#| label: py-frame
+print(df.shape)
+print(df.columns)
+print(df.dtypes)
+df.head(5)
+```
+
+### R
+
+```{r}
+#| label: r-frame
+dim(df)
+names(df)
+sapply(df, class)
+head(df, 5)
+```
+
+:::
+
+## Summarizing a Variable
+
+- Great, our data are loaded. Let's dig into these variables.
+- What are the basic features of a variable, `var`?
+
+| Python | R | Usage |
+| :---: | :---: | :---:|
+| `df[var].unique()` | `unique(df[[var]])` | List of values it takes |
+| `df[var].value_counts()` | `table(df[[var]])` or `count(df, .data[[var]])` | Counts of each value |
+| `df[var].plot.hist()`, `df[var].plot.kde()` | `hist(df[[var]])`, `plot(density(df[[var]], na.rm = TRUE))` | Histogram of values |
+| `df[var].describe()` | `summary(df[[var]])` | Statistical summary |
+
+- I personally like `skimpy` (Python) and `skimr` (R) as the solution for getting a quick overview of all variables: `skim(df)`
+
+## Summarizing a Variable
+
+::: {.panel-tabset}
+
+### Python
+
+```{python}
+#| label: py-var
+var = "Room Type"
+print(df[var].unique())
+df[var].value_counts()
+```
+
+
+
+### R
+
+```{r}
+#| label: r-var
+var <- "Room Type"
+unique(df[[var]])
+table(df[[var]])
+```
+
+```{r}
+#| label: r-skim
+library(skimr)   # install.packages("skimr")
+skim(df)
+```
+
+:::
+
+## Missing Values
+
+- For a given observation and variable, if a value is not recorded, that value is **missing**
+- Pandas records these as `np.nan` or `None` internally; R records them as `NA`
+
+| Python | R | Usage |
+| :---: | :---: | :---:|
+| `df['var_na'] = df[var].isna()` | `df$var_na <- is.na(df[[var]])` | Missing value indicator |
+
+## Missing Values
+
+- The fact that the value is missing is **information**. If data are systematically missing, we might be (very) worried. Some examples:
+    - Skip Patterns: Questions are only asked in a survey if previous questions are affirmative
+    - Selection Bias: Wages are not observed for people out of the labor force; people who make very high or very low wages might not be as inclined to search for work
+    - Bond: Bonds in VA are only recorded if they are strictly positive; no one is recorded as having a bond of 0.
+
+## Missing Values
+
+::: {.panel-tabset}
+
+### Python
+
+```{python}
+#| label: py-na
+df.isna().sum()
+```
+
+### R
+
+```{r}
+#| label: r-na
+colSums(is.na(df))
+```
+
+:::
+
+## Survivor Bias
+
+![Survivor Bias](./images/plane.png)
+
+## Cleaning a Numeric Variable
+
+- Many numeric variables are erroneously read in as categorical (text)
+- This typically happens because either the comma is retained in numbers like $1,000$, or $'s appear in the variable, or the missing values are recorded as text like `NA`
+
+| Python | R | Usage |
+| :---: | :---: | :---:|
+| 1. `df[var].str.replace(pattern, replace)` | `gsub(pattern, replace, df[[var]])` | Substitute `pattern` with `replace`, like `,` or `$` with ` ` |
+| 2. `pd.to_numeric(df[var], errors='coerce')` | `as.numeric(df[[var]])` or `readr::parse_number()` | Cast `var` to numeric, when possible, or replace with `NaN` / `NA` |
+
+## Cleaning a Numeric Variable
+
+::: {.panel-tabset}
+
+### Python
+
+```{python}
+#| label: py-clean
+# astype(str) makes this safe whether or not Price came in as text
+price_txt = df["Price"].astype(str).str.replace(r"[$,]", "", regex=True)
+df["price_num"] = pd.to_numeric(price_txt, errors="coerce")
+df["price_num"].describe()
+```
+
+### R
+
+```{r}
+#| label: r-clean
+price_txt <- gsub("[$,]", "", as.character(df$Price))
+df$price_num <- suppressWarnings(as.numeric(price_txt))
+summary(df$price_num)
+```
+
+:::
+
+## Imputation
+
+- So you have those `NaN` / `NA` values left in the data frame, what do you do with them?
+- It depends on the analytics you plan to do
+- But here's a reasonable approach for now:
+
+| Python | R | Usage |
+| :---: | :---: | :---:|
+| 1. `df[var_na] = df[var].isna()` | `df[[var_na]] <- is.na(df[[var]])` | Save a missing value dummy |
+| 2. `imputation_value = df[var].mean()` | `imputation_value <- mean(df[[var]], na.rm = TRUE)` | Compute a value to replace missings (or median, etc.) |
+| 3. `df['var_imp'] = df[var].fillna(imputation_value)` | `df$var_imp <- ifelse(is.na(df[[var]]), imputation_value, df[[var]])` | Replace missings with `imputation_value` |
+
+Notice, we didn't get rid of the original variable, and we deliberately made a missing value dummy for later analysis
+
+## Imputation
+
+::: {.panel-tabset}
+
+### Python
+
+```{python}
+#| label: py-impute
+df["price_na"] = df["price_num"].isna()
+imputation_value = df["price_num"].mean()
+df["price_imp"] = df["price_num"].fillna(imputation_value)
+df[["price_num", "price_na", "price_imp"]].head()
+```
+
+### R
+
+```{r}
+#| label: r-impute
+df$price_na <- is.na(df$price_num)
+imputation_value <- mean(df$price_num, na.rm = TRUE)
+df$price_imp <- ifelse(df$price_na, imputation_value, df$price_num)
+head(df[, c("price_num", "price_na", "price_imp")])
+```
+
+:::
+
+## Replacing and Mapping
+
+- Sometimes, you just need to rewire the whole variable
+- First, make a dictionary (Python) or a named vector (R)
+
+| Python | R | Use |
+| :---: | :---: | :---:|
+| 1. `d = {old_value: new_value, ...}` | `d <- c(old_value = "new_value", ...)` | Create a lookup of replacement values |
+| 2. `df[var_map] = df[var].map(d)` | `df[[var_map]] <- unname(d[df[[var]]])` | Apply the lookup to the variable |
+
+Values not in the lookup become `NaN` / `NA`.
+
+## Replacing and Mapping
+
+::: {.panel-tabset}
+
+### Python
+
+```{python}
+#| label: py-map
+room_map = {"Entire home/apt": "entire", "Private room": "private", "Shared room": "shared"}
+df["room_short"] = df["Room Type"].map(room_map)
+df["room_short"].value_counts(dropna=False)
+```
+
+### R
+
+```{r}
+#| label: r-map
+room_map <- c("Entire home/apt" = "entire", "Private room" = "private", "Shared room" = "shared")
+df$room_short <- unname(room_map[df[["Room Type"]]])
+table(df$room_short, useNA = "ifany")
+```
+
+:::
+
+## Logical Operators
+
+- Often, we want to check a logical condition for every observation
+- These are some of the most commonly used logical operators:
+
+| Meaning | Python (pandas) | R |
+| :---: | :---:| :---:|
+| and | `&` | `&` |
+| or | `\|` | `\|` |
+| equivalence, inequivalence | `==`, `!=` | `==`, `!=` |
+| less-than-equal-to, less-than | `<=`, `<` | `<=`, `<` |
+| set membership, non-membership | `.isin([...])`, `~df[var].isin([...])` | `%in%`, `!(x %in% ...)` |
+
+- In pandas, use `&` / `|` (not `and` / `or`) on columns, and wrap each condition in parentheses
+
+## Row and Column Filtering
+
+- We'd like to grab rows of interest and columns of interest, for many reasons.
+- In pandas this is accomplished through the **locator function**, `.loc`; in R, with `dplyr::filter()` / `select()` or base `[ , ]` indexing
+
+- Imagine we have
+    1. A logical/Boolean condition, `logical_conditional`, like `age>50` or `price<10_000`
+    2. A list of variables of interest, `var_list = [var_1, var_2, ... ]`
+
+| Python | R | Use |
+| :---: | :---: | :---:|
+| `df.loc[logical_conditional, :]` | `filter(df, cond)` or `df[cond, ]` | Rows of interest |
+| `df.loc[:, var_list]` | `select(df, all_of(var_list))` or `df[, var_list]` | Columns of interest |
+| `df.loc[logical_conditional, var_list]` | `df[cond, var_list]` | Both! |
+
+## Row and Column Filtering
+
+::: {.panel-tabset}
+
+### Python
+
+```{python}
+#| label: py-filter
+var_list = ["Room Type", "price_num"]
+cond = (df["price_num"] < 200) & (df["Room Type"] == "Private room")
+df.loc[cond, var_list].head()
+```
+
+### R
+
+```{r}
+#| label: r-filter
+var_list <- c("Room Type", "price_num")
+cond <- df$price_num < 200 & df[["Room Type"]] == "Private room"
+head(df[which(cond), var_list])   # which() drops NA conditions, like pandas
+```
+
+:::
+
+## Saving the Data
+
+- You've done all this work, how do we save it?
+
+| Python | R | Use |
+| :---: | :---: | :---:|
+| `df.to_csv(path, index=False)` | `write_csv(df, path)` | Write the dataframe to `path.csv` |
+| `df.to_parquet(path, index=False, engine='fastparquet')` | `arrow::write_parquet(df, path)` | Write the dataframe to `path.parquet` |
+
+## Saving the Data
+
+::: {.panel-tabset}
+
+### Python
+
+```{python}
+#| label: py-save
+#| eval: false
+df.to_csv("../../data/airbnb_hw_clean.csv", index=False)
+```
+
+### R
+
+```{r}
+#| label: r-save
+#| eval: false
+write_csv(df, "../../data/airbnb_hw_clean.csv")
+```
+
+:::

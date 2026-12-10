@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="00_wrangling_files/libs/clipboard/clipboard.min.js"></script>
+<script src="00_wrangling_files/libs/quarto-html/tabby.min.js"></script>
+<script src="00_wrangling_files/libs/quarto-html/popper.min.js"></script>
+<script src="00_wrangling_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="00_wrangling_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="00_wrangling_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="00_wrangling_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
+
+  <title>Data Wrangling</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="00_wrangling_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="00_wrangling_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="00_wrangling_files/libs/revealjs/dist/theme/quarto-2740581606dc327e82f18f789b69d8a0.css">
+  <link href="00_wrangling_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="00_wrangling_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="00_wrangling_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="00_wrangling_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Data Wrangling</h1>
+  <p class="subtitle"><code>! git clone https://github.com/ds4e/wrangling</code></p>
+
+<div class="quarto-title-authors">
+</div>
+
+</section>
+<section id="data-wrangling" class="slide level2">
+<h2>Data Wrangling</h2>
+<ul>
+<li>Today, we just want to open the data and learn the basic steps of interacting with it</li>
+<li>Before we can do even the most basic analysis, there’s typically a lot of work to get the data in a state where it can be used</li>
+<li>This kind of pre-analysis cleaning and management is called <strong>Data Wrangling</strong> or <strong>Data Cleaning</strong></li>
+<li>Every step below is shown twice: <strong>Python</strong> (pandas) and <strong>R</strong> (tidyverse / base R). Use the tabs.</li>
+</ul>
+</section>
+<section id="data-wrangling-1" class="slide level2">
+<h2>Data Wrangling</h2>
+<ul>
+<li>According to a survey by CloudFlower and popularized by Forbes, about 82% of data scientists’ time is spent on cleaning and organizing data:</li>
+</ul>
+
+<img data-src="./images/timespent.jpg" class="r-stretch quarto-figure-center"><p class="caption">Time use</p><p>“76% of data scientists view data preparation as the least enjoyable part of their work.”</p>
+</section>
+<section id="files-containing-data" class="slide level2">
+<h2>Files Containing Data</h2>
+<ul>
+<li>These are the most common file formats I am aware of, and what programs or languages created them:</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: center;">File Format Extension</th>
+<th style="text-align: center;">Likely Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">.csv</td>
+<td style="text-align: center;">Any</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">.Rda, .Rdata</td>
+<td style="text-align: center;">R</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">.dat</td>
+<td style="text-align: center;">SAS</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">.sav</td>
+<td style="text-align: center;">SPSS</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">.dta</td>
+<td style="text-align: center;">Stata</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">.mat</td>
+<td style="text-align: center;">MATLAB</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">.xls, .xlsx</td>
+<td style="text-align: center;">Excel</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">.json</td>
+<td style="text-align: center;">JavaScript Object Notation</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">.parquet</td>
+<td style="text-align: center;">Apache parquet format</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">.orc</td>
+<td style="text-align: center;">Optimized Row Columnar, for big data</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="files-containing-data-1" class="slide level2">
+<h2>Files Containing Data</h2>
+<ul>
+<li>Unless you have a good reason, .csv is probably the most accessible format for most people</li>
+<li>More modern formats like parquet and orc save space by storing values in a clever way. If a column is just 0’s and 1’s with mostly 0’s for example, they’ll just track the indices where a 1 appears, rather than storing the whole column.</li>
+</ul>
+</section>
+<section id="codebooks" class="slide level2">
+<h2>Codebooks</h2>
+<ul>
+<li>Data come with documentation, which I am going to generically call a <em>codebook</em> or a <em>data dictionary</em></li>
+<li>It might be a formal codebook, or it might just be the survey itself that respondents filled out, or it might just be the html/javascript code that created the web page that captured the responses</li>
+<li>It’s easy to make mistakes without a codebook:
+<ul>
+<li><code>Employees</code> might be a <code>True/False</code> about whether the firm has any employees at all, or it might be the number of employees it employs, and so on</li>
+</ul></li>
+</ul>
+</section>
+<section id="opening-data" class="slide level2">
+<h2>Opening Data</h2>
+<ul>
+<li>In order to work with our data, we need software that handles dataframes. Neither language is quite set up for this out of the box: Python needs <code>pandas</code>, and R needs <code>readr</code> (or the whole <code>tidyverse</code>).</li>
+</ul>
+<div class="panel-tabset">
+<ul id="tabset-1" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-1-1">Python</a></li><li><a href="#tabset-1-2">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-1-2">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="opening-data-common-cases" class="slide level2">
+<h2>Opening Data: Common Cases</h2>
+<div class="panel-tabset">
+<ul id="tabset-2" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-2-1">Python</a></li><li><a href="#tabset-2-2">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-2-1">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Method</th>
+<th style="text-align: center;">Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><code>df = pd.read_csv(path)</code></td>
+<td style="text-align: center;">Open a generic .csv</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><code>df = pd.read_csv(&lt;filename&gt;, encoding='latin1')</code></td>
+<td style="text-align: center;">Warning about UTF-8 encoding</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><code>df = pd.read_csv(&lt;filename&gt;, sep='\t')</code></td>
+<td style="text-align: center;">Tab-separated file (or pipe <code>\|</code>, etc.)</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><code>df = pd.read_parquet(&lt;filename&gt;, engine='fastparquet')</code></td>
+<td style="text-align: center;">Open parquet file; <code>pip install fastparquet</code> if necessary</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="tabset-2-2">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Method</th>
+<th style="text-align: center;">Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><code>df &lt;- read_csv(path)</code></td>
+<td style="text-align: center;">Open a generic .csv</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><code>df &lt;- read_csv(&lt;filename&gt;, locale = locale(encoding = "latin1"))</code></td>
+<td style="text-align: center;">Warning about UTF-8 encoding</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><code>df &lt;- read_tsv(&lt;filename&gt;)</code>, <code>read_delim(&lt;filename&gt;, delim = "\|")</code></td>
+<td style="text-align: center;">Tab-separated file (or pipe, etc.)</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><code>df &lt;- arrow::read_parquet(&lt;filename&gt;)</code></td>
+<td style="text-align: center;">Open parquet file; <code>install.packages("arrow")</code> if necessary</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="opening-data-load-airbnb_hw.csv" class="slide level2">
+<h2>Opening Data: Load <code>airbnb_hw.csv</code></h2>
+<div class="panel-tabset">
+<ul id="tabset-3" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-3-1">Python</a></li><li><a href="#tabset-3-2">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-3-1">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"../../data/airbnb_hw.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-3-2">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"../../data/airbnb_hw.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="data" class="slide level2 scrollable">
+<h2>Data</h2>
+<ul>
+<li>A data point or datum is the intersection of three things:
+<ol type="1">
+<li><strong>Observation</strong>: The person, place, or thing being considered</li>
+<li><strong>Variable</strong>: A <strong>numeric</strong> (price, age) or <strong>categorical</strong> (color, brand) representation of some aspect of the observation</li>
+<li><strong>Value</strong>: The <strong>number</strong> (for numeric) or <strong>label</strong> (for categorical) recorded</li>
+</ol></li>
+<li>A collection of observations is typically represented in a <strong>dataframe</strong>: An <span class="math inline">\(N\)</span>-observations by <span class="math inline">\(L\)</span>-variables rectangular matrix of information</li>
+<li>So we can have <code>car = (price, age, color, brand)</code>, or <code>patient = (blood_pressure, A1C, creatine_phosphokinase)</code>, etc.</li>
+</ul>
+</section>
+<section id="summarizing-the-data-frame" class="slide level2">
+<h2>Summarizing the Data Frame</h2>
+<ul>
+<li>What are the basic features of the data frame?</li>
+</ul>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Python</th>
+<th style="text-align: center;">R</th>
+<th style="text-align: center;">Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><code>df.shape</code></td>
+<td style="text-align: center;"><code>dim(df)</code></td>
+<td style="text-align: center;">Number of rows and columns</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><code>df.columns</code></td>
+<td style="text-align: center;"><code>names(df)</code></td>
+<td style="text-align: center;">Names of the variables</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><code>df.dtypes</code></td>
+<td style="text-align: center;"><code>sapply(df, class)</code> or <code>glimpse(df)</code></td>
+<td style="text-align: center;">Types of the variables</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><code>df.head(n)</code></td>
+<td style="text-align: center;"><code>head(df, n)</code></td>
+<td style="text-align: center;">First <span class="math inline">\(n\)</span> rows</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><code>df.tail(n)</code></td>
+<td style="text-align: center;"><code>tail(df, n)</code></td>
+<td style="text-align: center;">Last <span class="math inline">\(n\)</span> rows</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="summarizing-the-data-frame-1" class="slide level2">
+<h2>Summarizing the Data Frame</h2>
+<div class="panel-tabset">
+<ul id="tabset-4" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-4-1">Python</a></li><li><a href="#tabset-4-2">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-4-1">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>(30478, 13)</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.columns)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Index(['Host Id', 'Host Since', 'Name', 'Neighbourhood ', 'Property Type',
+       'Review Scores Rating (bin)', 'Room Type', 'Zipcode', 'Beds',
+       'Number of Records', 'Number Of Reviews', 'Price',
+       'Review Scores Rating'],
+      dtype='str')</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.dtypes)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Host Id                         int64
+Host Since                        str
+Name                              str
+Neighbourhood                     str
+Property Type                     str
+Review Scores Rating (bin)    float64
+Room Type                         str
+Zipcode                       float64
+Beds                          float64
+Number of Records               int64
+Number Of Reviews               int64
+Price                             str
+Review Scores Rating          float64
+dtype: object</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="" aria-hidden="true" tabindex="-1"></a>df.head(<span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    Host Id Host Since  ... Price  Review Scores Rating
+0   5162530        NaN  ...   145                   NaN
+1  33134899        NaN  ...    37                   NaN
+2  39608626        NaN  ...    28                   NaN
+3       500  6/26/2008  ...   199                   NaN
+4       500  6/26/2008  ...   549                  96.0
+
+[5 rows x 13 columns]</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-4-2">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 30478    13</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] "Host Id"                    "Host Since"                
+ [3] "Name"                       "Neighbourhood"             
+ [5] "Property Type"              "Review Scores Rating (bin)"
+ [7] "Room Type"                  "Zipcode"                   
+ [9] "Beds"                       "Number of Records"         
+[11] "Number Of Reviews"          "Price"                     
+[13] "Review Scores Rating"      </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(df, class)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                   Host Id                 Host Since 
+                 "numeric"                "character" 
+                      Name              Neighbourhood 
+               "character"                "character" 
+             Property Type Review Scores Rating (bin) 
+               "character"                  "numeric" 
+                 Room Type                    Zipcode 
+               "character"                  "numeric" 
+                      Beds          Number of Records 
+                 "numeric"                  "numeric" 
+         Number Of Reviews                      Price 
+                 "numeric"                  "numeric" 
+      Review Scores Rating 
+                 "numeric" </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(df, <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 13
+  `Host Id` `Host Since` Name                      Neighbourhood `Property Type`
+      &lt;dbl&gt; &lt;chr&gt;        &lt;chr&gt;                     &lt;chr&gt;         &lt;chr&gt;          
+1   5162530 &lt;NA&gt;         1 Bedroom in Prime Willi… Brooklyn      Apartment      
+2  33134899 &lt;NA&gt;         Sunny, Private room in B… Brooklyn      Apartment      
+3  39608626 &lt;NA&gt;         Sunny Room in Harlem      Manhattan     Apartment      
+4       500 6/26/2008    Gorgeous 1 BR with Priva… Manhattan     Apartment      
+5       500 6/26/2008    Trendy Times Square Loft  Manhattan     Apartment      
+# ℹ 8 more variables: `Review Scores Rating (bin)` &lt;dbl&gt;, `Room Type` &lt;chr&gt;,
+#   Zipcode &lt;dbl&gt;, Beds &lt;dbl&gt;, `Number of Records` &lt;dbl&gt;,
+#   `Number Of Reviews` &lt;dbl&gt;, Price &lt;dbl&gt;, `Review Scores Rating` &lt;dbl&gt;</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="summarizing-a-variable" class="slide level2">
+<h2>Summarizing a Variable</h2>
+<ul>
+<li>Great, our data are loaded. Let’s dig into these variables.</li>
+<li>What are the basic features of a variable, <code>var</code>?</li>
+</ul>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Python</th>
+<th style="text-align: center;">R</th>
+<th style="text-align: center;">Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><code>df[var].unique()</code></td>
+<td style="text-align: center;"><code>unique(df[[var]])</code></td>
+<td style="text-align: center;">List of values it takes</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><code>df[var].value_counts()</code></td>
+<td style="text-align: center;"><code>table(df[[var]])</code> or <code>count(df, .data[[var]])</code></td>
+<td style="text-align: center;">Counts of each value</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><code>df[var].plot.hist()</code>, <code>df[var].plot.kde()</code></td>
+<td style="text-align: center;"><code>hist(df[[var]])</code>, <code>plot(density(df[[var]], na.rm = TRUE))</code></td>
+<td style="text-align: center;">Histogram of values</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><code>df[var].describe()</code></td>
+<td style="text-align: center;"><code>summary(df[[var]])</code></td>
+<td style="text-align: center;">Statistical summary</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>I personally like <code>skimpy</code> (Python) and <code>skimr</code> (R) as the solution for getting a quick overview of all variables: <code>skim(df)</code></li>
+</ul>
+</section>
+<section id="summarizing-a-variable-1" class="slide level2">
+<h2>Summarizing a Variable</h2>
+<div class="panel-tabset">
+<ul id="tabset-5" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-5-1">Python</a></li><li><a href="#tabset-5-2">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-5-1">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="" aria-hidden="true" tabindex="-1"></a>var <span class="op">=</span> <span class="st">"Room Type"</span></span>
+<span id="cb21-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df[var].unique())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;ArrowStringArray&gt;
+['Entire home/apt', 'Private room', 'Shared room']
+Length: 3, dtype: str</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="" aria-hidden="true" tabindex="-1"></a>df[var].value_counts()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Room Type
+Entire home/apt    17024
+Private room       12609
+Shared room          845
+Name: count, dtype: int64</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-5-2">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="" aria-hidden="true" tabindex="-1"></a>var <span class="ot">&lt;-</span> <span class="st">"Room Type"</span></span>
+<span id="cb25-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">unique</span>(df[[var]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Entire home/apt" "Private room"    "Shared room"    </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(df[[var]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Entire home/apt    Private room     Shared room 
+          17024           12609             845 </code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(skimr)   <span class="co"># install.packages("skimr")</span></span>
+<span id="cb29-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">skim</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top">
+<caption>Data summary</caption>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Name</td>
+<td style="text-align: left;">df</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Number of rows</td>
+<td style="text-align: left;">30478</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Number of columns</td>
+<td style="text-align: left;">13</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">_______________________</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Column type frequency:</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">character</td>
+<td style="text-align: left;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">numeric</td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">________________________</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Group variables</td>
+<td style="text-align: left;">None</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Variable type: character</strong></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 13%">
+<col style="width: 19%">
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 8%">
+<col style="width: 12%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">skim_variable</th>
+<th style="text-align: right;">n_missing</th>
+<th style="text-align: right;">complete_rate</th>
+<th style="text-align: right;">min</th>
+<th style="text-align: right;">max</th>
+<th style="text-align: right;">empty</th>
+<th style="text-align: right;">n_unique</th>
+<th style="text-align: right;">whitespace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Host Since</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2240</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Name</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">43</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">29413</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Neighbourhood</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Property Type</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Room Type</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Variable type: numeric</strong></p>
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 22%">
+<col style="width: 8%">
+<col style="width: 11%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 4%">
+<col style="width: 6%">
+<col style="width: 6%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 5%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">skim_variable</th>
+<th style="text-align: right;">n_missing</th>
+<th style="text-align: right;">complete_rate</th>
+<th style="text-align: right;">mean</th>
+<th style="text-align: right;">sd</th>
+<th style="text-align: right;">p0</th>
+<th style="text-align: right;">p25</th>
+<th style="text-align: right;">p50</th>
+<th style="text-align: right;">p75</th>
+<th style="text-align: right;">p100</th>
+<th style="text-align: left;">hist</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Host Id</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">12731707.88</td>
+<td style="text-align: right;">11902702.99</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">2701298</td>
+<td style="text-align: right;">8551693</td>
+<td style="text-align: right;">21206172</td>
+<td style="text-align: right;">43033067</td>
+<td style="text-align: left;">▇▃▂▁▁</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Review Scores Rating (bin)</td>
+<td style="text-align: right;">8323</td>
+<td style="text-align: right;">0.73</td>
+<td style="text-align: right;">90.74</td>
+<td style="text-align: right;">9.06</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: left;">▁▁▁▁▇</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Zipcode</td>
+<td style="text-align: right;">134</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">10584.85</td>
+<td style="text-align: right;">921.30</td>
+<td style="text-align: right;">1003</td>
+<td style="text-align: right;">10017</td>
+<td style="text-align: right;">10065</td>
+<td style="text-align: right;">11216</td>
+<td style="text-align: right;">99135</td>
+<td style="text-align: left;">▇▁▁▁▁</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Beds</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.53</td>
+<td style="text-align: right;">1.02</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: left;">▇▁▁▁▁</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Number of Records</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">▁▁▇▁▁</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Number Of Reviews</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">12.02</td>
+<td style="text-align: right;">21.98</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">257</td>
+<td style="text-align: left;">▇▁▁▁▁</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Price</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">163.59</td>
+<td style="text-align: right;">197.79</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">125</td>
+<td style="text-align: right;">195</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: left;">▇▁▁▁▁</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Review Scores Rating</td>
+<td style="text-align: right;">8323</td>
+<td style="text-align: right;">0.73</td>
+<td style="text-align: right;">91.99</td>
+<td style="text-align: right;">8.85</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: left;">▁▁▁▁▇</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="missing-values" class="slide level2">
+<h2>Missing Values</h2>
+<ul>
+<li>For a given observation and variable, if a value is not recorded, that value is <strong>missing</strong></li>
+<li>Pandas records these as <code>np.nan</code> or <code>None</code> internally; R records them as <code>NA</code></li>
+</ul>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Python</th>
+<th style="text-align: center;">R</th>
+<th style="text-align: center;">Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><code>df['var_na'] = df[var].isna()</code></td>
+<td style="text-align: center;"><code>df$var_na &lt;- is.na(df[[var]])</code></td>
+<td style="text-align: center;">Missing value indicator</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="missing-values-1" class="slide level2">
+<h2>Missing Values</h2>
+<ul>
+<li>The fact that the value is missing is <strong>information</strong>. If data are systematically missing, we might be (very) worried. Some examples:
+<ul>
+<li>Skip Patterns: Questions are only asked in a survey if previous questions are affirmative</li>
+<li>Selection Bias: Wages are not observed for people out of the labor force; people who make very high or very low wages might not be as inclined to search for work</li>
+<li>Bond: Bonds in VA are only recorded if they are strictly positive; no one is recorded as having a bond of 0.</li>
+</ul></li>
+</ul>
+</section>
+<section id="missing-values-2" class="slide level2">
+<h2>Missing Values</h2>
+<div class="panel-tabset">
+<ul id="tabset-6" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-6-1">Python</a></li><li><a href="#tabset-6-2">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-6-1">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="" aria-hidden="true" tabindex="-1"></a>df.isna().<span class="bu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Host Id                          0
+Host Since                       3
+Name                             0
+Neighbourhood                    0
+Property Type                    3
+Review Scores Rating (bin)    8323
+Room Type                        0
+Zipcode                        134
+Beds                            85
+Number of Records                0
+Number Of Reviews                0
+Price                            0
+Review Scores Rating          8323
+dtype: int64</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-6-2">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(df))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                   Host Id                 Host Since 
+                         0                          3 
+                      Name              Neighbourhood 
+                         0                          0 
+             Property Type Review Scores Rating (bin) 
+                         3                       8323 
+                 Room Type                    Zipcode 
+                         0                        134 
+                      Beds          Number of Records 
+                        85                          0 
+         Number Of Reviews                      Price 
+                         0                          0 
+      Review Scores Rating 
+                      8323 </code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="survivor-bias" class="slide level2">
+<h2>Survivor Bias</h2>
+
+<img data-src="./images/plane.png" class="r-stretch quarto-figure-center"><p class="caption">Survivor Bias</p></section>
+<section id="cleaning-a-numeric-variable" class="slide level2">
+<h2>Cleaning a Numeric Variable</h2>
+<ul>
+<li>Many numeric variables are erroneously read in as categorical (text)</li>
+<li>This typically happens because either the comma is retained in numbers like <span class="math inline">\(1,000\)</span>, or $’s appear in the variable, or the missing values are recorded as text like <code>NA</code></li>
+</ul>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Python</th>
+<th style="text-align: center;">R</th>
+<th style="text-align: center;">Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1. <code>df[var].str.replace(pattern, replace)</code></td>
+<td style="text-align: center;"><code>gsub(pattern, replace, df[[var]])</code></td>
+<td style="text-align: center;">Substitute <code>pattern</code> with <code>replace</code>, like <code>,</code> or <code>$</code> with <code></code></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2. <code>pd.to_numeric(df[var], errors='coerce')</code></td>
+<td style="text-align: center;"><code>as.numeric(df[[var]])</code> or <code>readr::parse_number()</code></td>
+<td style="text-align: center;">Cast <code>var</code> to numeric, when possible, or replace with <code>NaN</code> / <code>NA</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cleaning-a-numeric-variable-1" class="slide level2">
+<h2>Cleaning a Numeric Variable</h2>
+<div class="panel-tabset">
+<ul id="tabset-7" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-7-1">Python</a></li><li><a href="#tabset-7-2">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-7-1">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># astype(str) makes this safe whether or not Price came in as text</span></span>
+<span id="cb34-2"><a href="" aria-hidden="true" tabindex="-1"></a>price_txt <span class="op">=</span> df[<span class="st">"Price"</span>].astype(<span class="bu">str</span>).<span class="bu">str</span>.replace(<span class="vs">r"</span><span class="pp">[$,]</span><span class="vs">"</span>, <span class="st">""</span>, regex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb34-3"><a href="" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"price_num"</span>] <span class="op">=</span> pd.to_numeric(price_txt, errors<span class="op">=</span><span class="st">"coerce"</span>)</span>
+<span id="cb34-4"><a href="" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"price_num"</span>].describe()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>count    30478.000000
+mean       163.589737
+std        197.785454
+min         10.000000
+25%         80.000000
+50%        125.000000
+75%        195.000000
+max      10000.000000
+Name: price_num, dtype: float64</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-7-2">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="" aria-hidden="true" tabindex="-1"></a>price_txt <span class="ot">&lt;-</span> <span class="fu">gsub</span>(<span class="st">"[$,]"</span>, <span class="st">""</span>, <span class="fu">as.character</span>(df<span class="sc">$</span>Price))</span>
+<span id="cb36-2"><a href="" aria-hidden="true" tabindex="-1"></a>df<span class="sc">$</span>price_num <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">as.numeric</span>(price_txt))</span>
+<span id="cb36-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(df<span class="sc">$</span>price_num)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+   10.0    80.0   125.0   163.6   195.0 10000.0 </code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="imputation" class="slide level2">
+<h2>Imputation</h2>
+<ul>
+<li>So you have those <code>NaN</code> / <code>NA</code> values left in the data frame, what do you do with them?</li>
+<li>It depends on the analytics you plan to do</li>
+<li>But here’s a reasonable approach for now:</li>
+</ul>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Python</th>
+<th style="text-align: center;">R</th>
+<th style="text-align: center;">Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1. <code>df[var_na] = df[var].isna()</code></td>
+<td style="text-align: center;"><code>df[[var_na]] &lt;- is.na(df[[var]])</code></td>
+<td style="text-align: center;">Save a missing value dummy</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2. <code>imputation_value = df[var].mean()</code></td>
+<td style="text-align: center;"><code>imputation_value &lt;- mean(df[[var]], na.rm = TRUE)</code></td>
+<td style="text-align: center;">Compute a value to replace missings (or median, etc.)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3. <code>df['var_imp'] = df[var].fillna(imputation_value)</code></td>
+<td style="text-align: center;"><code>df$var_imp &lt;- ifelse(is.na(df[[var]]), imputation_value, df[[var]])</code></td>
+<td style="text-align: center;">Replace missings with <code>imputation_value</code></td>
+</tr>
+</tbody>
+</table>
+<p>Notice, we didn’t get rid of the original variable, and we deliberately made a missing value dummy for later analysis</p>
+</section>
+<section id="imputation-1" class="slide level2">
+<h2>Imputation</h2>
+<div class="panel-tabset">
+<ul id="tabset-8" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-8-1">Python</a></li><li><a href="#tabset-8-2">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-8-1">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"price_na"</span>] <span class="op">=</span> df[<span class="st">"price_num"</span>].isna()</span>
+<span id="cb38-2"><a href="" aria-hidden="true" tabindex="-1"></a>imputation_value <span class="op">=</span> df[<span class="st">"price_num"</span>].mean()</span>
+<span id="cb38-3"><a href="" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"price_imp"</span>] <span class="op">=</span> df[<span class="st">"price_num"</span>].fillna(imputation_value)</span>
+<span id="cb38-4"><a href="" aria-hidden="true" tabindex="-1"></a>df[[<span class="st">"price_num"</span>, <span class="st">"price_na"</span>, <span class="st">"price_imp"</span>]].head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   price_num  price_na  price_imp
+0        145     False        145
+1         37     False         37
+2         28     False         28
+3        199     False        199
+4        549     False        549</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-8-2">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="" aria-hidden="true" tabindex="-1"></a>df<span class="sc">$</span>price_na <span class="ot">&lt;-</span> <span class="fu">is.na</span>(df<span class="sc">$</span>price_num)</span>
+<span id="cb40-2"><a href="" aria-hidden="true" tabindex="-1"></a>imputation_value <span class="ot">&lt;-</span> <span class="fu">mean</span>(df<span class="sc">$</span>price_num, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb40-3"><a href="" aria-hidden="true" tabindex="-1"></a>df<span class="sc">$</span>price_imp <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(df<span class="sc">$</span>price_na, imputation_value, df<span class="sc">$</span>price_num)</span>
+<span id="cb40-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(df[, <span class="fu">c</span>(<span class="st">"price_num"</span>, <span class="st">"price_na"</span>, <span class="st">"price_imp"</span>)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 3
+  price_num price_na price_imp
+      &lt;dbl&gt; &lt;lgl&gt;        &lt;dbl&gt;
+1       145 FALSE          145
+2        37 FALSE           37
+3        28 FALSE           28
+4       199 FALSE          199
+5       549 FALSE          549
+6       149 FALSE          149</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="replacing-and-mapping" class="slide level2">
+<h2>Replacing and Mapping</h2>
+<ul>
+<li>Sometimes, you just need to rewire the whole variable</li>
+<li>First, make a dictionary (Python) or a named vector (R)</li>
+</ul>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Python</th>
+<th style="text-align: center;">R</th>
+<th style="text-align: center;">Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1. <code>d = {old_value: new_value, ...}</code></td>
+<td style="text-align: center;"><code>d &lt;- c(old_value = "new_value", ...)</code></td>
+<td style="text-align: center;">Create a lookup of replacement values</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2. <code>df[var_map] = df[var].map(d)</code></td>
+<td style="text-align: center;"><code>df[[var_map]] &lt;- unname(d[df[[var]]])</code></td>
+<td style="text-align: center;">Apply the lookup to the variable</td>
+</tr>
+</tbody>
+</table>
+<p>Values not in the lookup become <code>NaN</code> / <code>NA</code>.</p>
+</section>
+<section id="replacing-and-mapping-1" class="slide level2">
+<h2>Replacing and Mapping</h2>
+<div class="panel-tabset">
+<ul id="tabset-9" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-9-1">Python</a></li><li><a href="#tabset-9-2">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-9-1">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="" aria-hidden="true" tabindex="-1"></a>room_map <span class="op">=</span> {<span class="st">"Entire home/apt"</span>: <span class="st">"entire"</span>, <span class="st">"Private room"</span>: <span class="st">"private"</span>, <span class="st">"Shared room"</span>: <span class="st">"shared"</span>}</span>
+<span id="cb42-2"><a href="" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"room_short"</span>] <span class="op">=</span> df[<span class="st">"Room Type"</span>].<span class="bu">map</span>(room_map)</span>
+<span id="cb42-3"><a href="" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"room_short"</span>].value_counts(dropna<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>room_short
+entire     17024
+private    12609
+shared       845
+Name: count, dtype: int64</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-9-2">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="" aria-hidden="true" tabindex="-1"></a>room_map <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Entire home/apt"</span> <span class="ot">=</span> <span class="st">"entire"</span>, <span class="st">"Private room"</span> <span class="ot">=</span> <span class="st">"private"</span>, <span class="st">"Shared room"</span> <span class="ot">=</span> <span class="st">"shared"</span>)</span>
+<span id="cb44-2"><a href="" aria-hidden="true" tabindex="-1"></a>df<span class="sc">$</span>room_short <span class="ot">&lt;-</span> <span class="fu">unname</span>(room_map[df[[<span class="st">"Room Type"</span>]]])</span>
+<span id="cb44-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(df<span class="sc">$</span>room_short, <span class="at">useNA =</span> <span class="st">"ifany"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+ entire private  shared 
+  17024   12609     845 </code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="logical-operators" class="slide level2">
+<h2>Logical Operators</h2>
+<ul>
+<li>Often, we want to check a logical condition for every observation</li>
+<li>These are some of the most commonly used logical operators:</li>
+</ul>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Meaning</th>
+<th style="text-align: center;">Python (pandas)</th>
+<th style="text-align: center;">R</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">and</td>
+<td style="text-align: center;"><code>&amp;</code></td>
+<td style="text-align: center;"><code>&amp;</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">or</td>
+<td style="text-align: center;"><code>\|</code></td>
+<td style="text-align: center;"><code>\|</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">equivalence, inequivalence</td>
+<td style="text-align: center;"><code>==</code>, <code>!=</code></td>
+<td style="text-align: center;"><code>==</code>, <code>!=</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">less-than-equal-to, less-than</td>
+<td style="text-align: center;"><code>&lt;=</code>, <code>&lt;</code></td>
+<td style="text-align: center;"><code>&lt;=</code>, <code>&lt;</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">set membership, non-membership</td>
+<td style="text-align: center;"><code>.isin([...])</code>, <code>~df[var].isin([...])</code></td>
+<td style="text-align: center;"><code>%in%</code>, <code>!(x %in% ...)</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>In pandas, use <code>&amp;</code> / <code>|</code> (not <code>and</code> / <code>or</code>) on columns, and wrap each condition in parentheses</li>
+</ul>
+</section>
+<section id="row-and-column-filtering" class="slide level2 scrollable">
+<h2>Row and Column Filtering</h2>
+<ul>
+<li><p>We’d like to grab rows of interest and columns of interest, for many reasons.</p></li>
+<li><p>In pandas this is accomplished through the <strong>locator function</strong>, <code>.loc</code>; in R, with <code>dplyr::filter()</code> / <code>select()</code> or base <code>[ , ]</code> indexing</p></li>
+<li><p>Imagine we have</p>
+<ol type="1">
+<li>A logical/Boolean condition, <code>logical_conditional</code>, like <code>age&gt;50</code> or <code>price&lt;10_000</code></li>
+<li>A list of variables of interest, <code>var_list = [var_1, var_2, ... ]</code></li>
+</ol></li>
+</ul>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Python</th>
+<th style="text-align: center;">R</th>
+<th style="text-align: center;">Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><code>df.loc[logical_conditional, :]</code></td>
+<td style="text-align: center;"><code>filter(df, cond)</code> or <code>df[cond, ]</code></td>
+<td style="text-align: center;">Rows of interest</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><code>df.loc[:, var_list]</code></td>
+<td style="text-align: center;"><code>select(df, all_of(var_list))</code> or <code>df[, var_list]</code></td>
+<td style="text-align: center;">Columns of interest</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><code>df.loc[logical_conditional, var_list]</code></td>
+<td style="text-align: center;"><code>df[cond, var_list]</code></td>
+<td style="text-align: center;">Both!</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="row-and-column-filtering-1" class="slide level2">
+<h2>Row and Column Filtering</h2>
+<div class="panel-tabset">
+<ul id="tabset-10" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-10-1">Python</a></li><li><a href="#tabset-10-2">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-10-1">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="" aria-hidden="true" tabindex="-1"></a>var_list <span class="op">=</span> [<span class="st">"Room Type"</span>, <span class="st">"price_num"</span>]</span>
+<span id="cb46-2"><a href="" aria-hidden="true" tabindex="-1"></a>cond <span class="op">=</span> (df[<span class="st">"price_num"</span>] <span class="op">&lt;</span> <span class="dv">200</span>) <span class="op">&amp;</span> (df[<span class="st">"Room Type"</span>] <span class="op">==</span> <span class="st">"Private room"</span>)</span>
+<span id="cb46-3"><a href="" aria-hidden="true" tabindex="-1"></a>df.loc[cond, var_list].head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       Room Type  price_num
+1   Private room         37
+2   Private room         28
+7   Private room         90
+11  Private room         59
+12  Private room         49</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-10-2">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="" aria-hidden="true" tabindex="-1"></a>var_list <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Room Type"</span>, <span class="st">"price_num"</span>)</span>
+<span id="cb48-2"><a href="" aria-hidden="true" tabindex="-1"></a>cond <span class="ot">&lt;-</span> df<span class="sc">$</span>price_num <span class="sc">&lt;</span> <span class="dv">200</span> <span class="sc">&amp;</span> df[[<span class="st">"Room Type"</span>]] <span class="sc">==</span> <span class="st">"Private room"</span></span>
+<span id="cb48-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(df[<span class="fu">which</span>(cond), var_list])   <span class="co"># which() drops NA conditions, like pandas</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 2
+  `Room Type`  price_num
+  &lt;chr&gt;            &lt;dbl&gt;
+1 Private room        37
+2 Private room        28
+3 Private room        90
+4 Private room        59
+5 Private room        49
+6 Private room        68</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="saving-the-data" class="slide level2">
+<h2>Saving the Data</h2>
+<ul>
+<li>You’ve done all this work, how do we save it?</li>
+</ul>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Python</th>
+<th style="text-align: center;">R</th>
+<th style="text-align: center;">Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><code>df.to_csv(path, index=False)</code></td>
+<td style="text-align: center;"><code>write_csv(df, path)</code></td>
+<td style="text-align: center;">Write the dataframe to <code>path.csv</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><code>df.to_parquet(path, index=False, engine='fastparquet')</code></td>
+<td style="text-align: center;"><code>arrow::write_parquet(df, path)</code></td>
+<td style="text-align: center;">Write the dataframe to <code>path.parquet</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="saving-the-data-1" class="slide level2">
+<h2>Saving the Data</h2>
+<div class="panel-tabset">
+<ul id="tabset-11" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-11-1">Python</a></li><li><a href="#tabset-11-2">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-11-1">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href="" aria-hidden="true" tabindex="-1"></a>df.to_csv(<span class="st">"../../data/airbnb_hw_clean.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-11-2">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(df, <span class="st">"../../data/airbnb_hw_clean.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="00_wrangling_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="00_wrangling_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="00_wrangling_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="00_wrangling_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="00_wrangling_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="00_wrangling_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="00_wrangling_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="00_wrangling_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="00_wrangling_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="00_wrangling_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: false,
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1050,
+
+        height: 700,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>
