@@ -78,7 +78,7 @@ df = df |> janitor::clean_names()
 glimpse(df)
 df_small = 
   df |> 
-  select(neighbourhood, room_type, beds, number_of_reviews, review_scores_rating, price)
+  select(neighbourhood, room_type, beds, number_of_reviews, review_scores_rating, price, property_type)
 glimpse(df_small)
 ```
 

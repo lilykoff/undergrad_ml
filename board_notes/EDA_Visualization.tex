@@ -18,7 +18,6 @@
 \newcommand{\xb}{\bar{x}}
 \newcommand{\yb}{\bar{y}}
 \newcommand{\IQR}{\mathrm{IQR}}
-\newcommand{\partheading}[1]{\vspace{0.5em}{\Large\bfseries #1}\par\vspace{0.2em}\hrule\vspace{0.3em}}
 
 \title{\vspace{-1.5em}Exploratory Data Analysis and Visualization\\[-2pt]\large Board Notes}
 \author{Foundations of Machine Learning}
@@ -28,7 +27,6 @@
 \maketitle
 \vspace{-2.5em}
 
-\partheading{Part I: Exploratory Data Analysis}
 
 \textbf{Setup.} A \emph{sample} of size $N$ is observations $X=[x_1,\dots,x_N]$. Sorted values (\emph{order statistics}): $x_{(1)}\le x_{(2)}\le\cdots\le x_{(N)}$, so $x_{(1)}=\min$ and $x_{(N)}=\max$.
 
@@ -53,13 +51,13 @@ Median
 
 Variance and standard deviation (spread)
 \[
-s^2=\frac1{N-1}\sum_{i=1}^N (x_i-\xb)^2,\qquad
+s^2=\frac1{N}\sum_{i=1}^N (x_i-\xb)^2,\qquad
 s=\sqrt{s^2}.
 \]
 \begin{key}
-\textbf{Why $N-1$, not $N$?} We divide by $N-1$ throughout these notes, which is what software (\texttt{pandas}, R) does. The deviations are measured from $\xb$, which was computed from the same data, so they come out a bit too small; dividing by $N-1$ corrects for this. Dividing by $N$ gives a slightly smaller number, and the two agree for large $N$.
+\textbf{Note: $N$ versus $N-1$.} In these notes (as in class) variance and covariance divide by $N$. \texttt{pandas} (\texttt{.var()}, \texttt{.std()}) and R (\texttt{var}, \texttt{sd}) divide by $N-1$ instead, which corrects for the deviations being measured from $\xb$, computed from the same data. (NumPy divides by $N$ unless you pass \texttt{ddof=1}.) The two agree for large $N$, but for small samples the software output is a bit larger than the hand calculation.
 \end{key}
-\textbf{Example.} $\sum_i (x_i-\xb)^2=1020.9$, so $s^2=1020.9/9=113.4$ and $s=10.65$.
+\textbf{Example.} $\sum_i (x_i-\xb)^2=1020.9$, so $s^2=1020.9/10=102.09$ and $s=10.10$. (Software gives $1020.9/9=113.4$ and $10.65$.)
 
 %------------------------------------------------------------
 \section{The histogram}
@@ -263,12 +261,12 @@ Statistic & With outlier ($n=10$) & Without outlier ($n=9$) \\
 \midrule
 Mean   & 30.90  & 27.67 \\
 Median & 28.50  & 27.00 \\
-SD     & 10.65  & 3.16  \\
+SD     & 10.10  & 2.98  \\
 IQR    & 6.00   & 5.50  \\
 \bottomrule
 \end{tabular}
 \end{table}
-{\small (SD divides by $N-1$; quartiles use the median-of-halves rule.)}
+{\small (SD divides by $N$; software dividing by $N-1$ gives 10.65 and 3.16. Quartiles use the median-of-halves rule.)}
 
 
 Median and IQR are \textit{robust} to outliers
@@ -330,7 +328,7 @@ $Y=[F, M, M, M, F, F, M, M, M, M]$
 If $Y$ is continuous, we can calculate correlation and covariance. 
 \textbf{Covariance.}
 \[
-c_{XY}=\frac1{N-1}\sum_{i=1}^N(x_i-\xb)(y_i-\yb)=\frac1{N-1}\Big(\sum_{i=1}^N x_iy_i-N\,\xb\,\yb\Big),\qquad c_{XX}=s_X^2 .
+c_{XY}=\frac1{N}\sum_{i=1}^N(x_i-\xb)(y_i-\yb)=\frac1{N}\Big(\sum_{i=1}^N x_iy_i-N\,\xb\,\yb\Big),\qquad c_{XX}=s_X^2 .
 \]
 Positive when $x_i$ and $y_i$ tend to be above (below) their means together. 
 
@@ -348,20 +346,20 @@ $Y=[3, 4, 0, 1, 1, 2, 0, 1, 2, 1]$
 
 \[\bar{y} = \frac{3+ 4+ 0+ 1+ 1+ 2+ 0+ 1+ 2+ 1}{10} = 1.5\]
 \begin{align*}
-    s_X^2 &= \frac{1}{9}\Big[(23-30.9)^2 + (25-30.9)^2 + \dots + (60-30.9)^2\Big]\\
-    &=113.4\\
-     s_Y^2 &= \frac{1}{9}\Big[(3-1.5)^2 + (4-1.5)^2 + \dots + (1-1.5)^2\Big]\\
-    &= 1.61
+    s_X^2 &= \frac{1}{10}\Big[(23-30.9)^2 + (25-30.9)^2 + \dots + (60-30.9)^2\Big]\\
+    &=102.09\\
+     s_Y^2 &= \frac{1}{10}\Big[(3-1.5)^2 + (4-1.5)^2 + \dots + (1-1.5)^2\Big]\\
+    &= 1.45
 \end{align*}
 
 \begin{align*}
-    c_{XY} &= \frac{1}{N-1}\Big(\sum_{i=1}^Nx_iy_i - N\bar{x}\bar{y}\Big)\\
-    &= \frac{1}{9}\Big(23\cdot3 + 25\cdot 4 + 25\cdot 0 + \dots + 60\cdot 1 - 10\cdot 30.9\cdot1.5\Big)\\
-    &= \frac{437 - 463.5}{9} = -2.94
+    c_{XY} &= \frac{1}{N}\Big(\sum_{i=1}^Nx_iy_i - N\bar{x}\bar{y}\Big)\\
+    &= \frac{1}{10}\Big(23\cdot3 + 25\cdot 4 + 25\cdot 0 + \dots + 60\cdot 1 - 10\cdot 30.9\cdot1.5\Big)\\
+    &= \frac{437 - 463.5}{10} = -2.65
 \end{align*}
 
 \begin{align*}
-    r_{XY} &= \frac{c_{XY}}{s_Xs_Y} = \frac{-2.94}{\sqrt{113.4}\sqrt{1.61}} = -0.22
+    r_{XY} &= \frac{c_{XY}}{s_Xs_Y} = \frac{-2.65}{\sqrt{102.09}\sqrt{1.45}} = -0.22
 \end{align*}
 
 \begin{tikzpicture}
