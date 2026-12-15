@@ -40,7 +40,7 @@ Coding sessions link to the lecture slides and the notebook on GitHub, and labs 
         {%- else -%}{{ s.topic }}{%- endif -%}
       </td>
       <td>
-        {%- for n in s.notes -%}{%- unless forloop.first %}<br>{% endunless -%}<a href="{{ n.path | relative_url }}">{{ n.label }}</a>{%- endfor -%}
+        {%- for n in s.notes -%}{%- unless forloop.first %}<br>{% endunless -%}{%- if n.path contains "://" -%}<a href="{{ n.path }}">{{ n.label }}</a>{%- else -%}<a href="{{ n.path | relative_url }}">{{ n.label }}</a>{%- endif -%}{%- endfor -%}
         {%- if s.lecture -%}{%- if s.notes %}<br>{% endif -%}{% include lecture_links.html id=s.lecture %}{%- endif -%}
         {%- for x in s.also -%}<br><a href="{{ 'lectures/' | append: x | append: '/' | append: x | append: '.slides.html' | relative_url }}">{{ x }} slides</a>{%- endfor -%}
         {%- if s.data and s.data != "" -%}
