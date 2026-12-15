@@ -1,5 +1,8 @@
 # Edit this file to update the schedule on the website.
 #
+# Each unit can have:
+#   hw:      homework file for the unit, e.g. "hw/hw_eda.pdf" (shown as a Homework row under the unit); leave as "" until ready (shows greyed out)
+#
 # Each session can have:
 #   lecture: folder name under lectures/ (gives Slides / Notebook links)
 #   also:    extra lecture folders to link slides for
@@ -7,99 +10,113 @@
 #   data:    link to the data, e.g. "https://zenodo.org/records/..." or a repo file like "labs/donations.csv"
 #   notes:   list of extra links, each {label, path}; path is a repo file (board_notes/..., labs/...) or a full https:// URL
 #   lab:     lab file name under labs/ without extension, e.g. 01_eda_lab (gives Lab / Notebook links)
-#   hw:      homework file for the end of the week, e.g. "hw/hw_eda.pdf"; leave as "" until ready (shows greyed out)
 #   pdf:     lab question sheet, e.g. "labs/01_donations.pdf" (put the file in labs/)
 # Leave data or pdf as "" until ready: the link shows greyed out as "not posted yet".
 # Any session can get a data link, not just labs.
 
 - unit: Intro 
+  hw: ""
   sessions: 
     - {date: "Wed Jan 20", topic: "Introduction and Environment Setup"}
-    - {date: "Fri Jan 22", topic: "Data Wrangling", lecture: 00_wrangling, hw: ""}
+    - {date: "Fri Jan 22", topic: "Data Wrangling", lecture: 00_wrangling}
 
 - unit: Data Cleaning and EDA 
+  hw: "hw/hw_eda.pdf"
   sessions: 
     - {date: "Mon Jan 25", topic: "Exploratory Data Analysis and Visualization", notes: [{label: "Board notes (PDF)", path: "board_notes/EDA_Visualization.pdf"}]}
     - {date: "Wed Jan 27", topic: "EDA and Visualization in Python and R", lecture: 01_eda}
-    - {date: "Fri Jan 29", topic: "Donations: What institutions give the most money", type: lab, lab: 01_eda_lab, hw: "hw/hw_eda.pdf"}
+    - {date: "Fri Jan 29", topic: "Donations: What institutions give the most money", type: lab, lab: 01_eda_lab}
 
 - unit: Making Predictions
+  hw: ""
   sessions: 
     - {date: "Mon Feb 1", topic: "Conditional Probability"}
     - {date: "Wed Feb 3", topic: "Confusion Matrices with pd.crosstab"}
-    - {date: "Fri Feb 5", topic: "Differential Diagnosis: Which symptoms predict which disease", type: lab, data: "", pdf: "", hw: ""}
+    - {date: "Fri Feb 5", topic: "Differential Diagnosis: Which symptoms predict which disease", type: lab, data: "", pdf: ""}
 
 - unit: Regression
+  hw: ""
   sessions: 
     - {date: "Mon Feb 8", topic: "Regression Trees"}
     - {date: "Wed Feb 10", topic: "Regression Trees with sklearn", lecture: 09_trees}
-    - {date: "Fri Feb 12", topic: "Metabrics Cancer Data: Who dies how and when", type: lab, data: "", pdf: "", hw: ""}
+    - {date: "Fri Feb 12", topic: "Metabrics Cancer Data: Who dies how and when", type: lab, data: "", pdf: ""}
 
 - unit: Classification
+  hw: ""
   sessions: 
     - {date: "Mon Feb 15", topic: "Classification Trees"}
     - {date: "Wed Feb 17", topic: "Classification Trees with sklearn", lecture: 09_trees}
-    - {date: "Fri Feb 19", topic: "Bond Ratings: What predicts default and profitability?", type: lab, data: "", pdf: "", hw: ""}
+    - {date: "Fri Feb 19", topic: "Bond Ratings: What predicts default and profitability?", type: lab, data: "", pdf: ""}
 
 - unit: Ensemble Learning
+  hw: ""
   sessions: 
     - {date: "Mon Feb 22", topic: "Ensemble Learning"}
     - {date: "Wed Feb 24", topic: "Random Forests with sklearn", lecture: 10_ensembles}
-    - {date: "Fri Feb 26", topic: "March Madness: Who wins the tournament?", type: lab, data: "", pdf: "", hw: ""}
+    - {date: "Fri Feb 26", topic: "March Madness: Who wins the tournament?", type: lab, data: "", pdf: ""}
 
 - unit: Models with Weights
+  hw: ""
   sessions: 
     - {date: "Mon Mar 1", topic: "Linear Regression"}
     - {date: "Wed Mar 3", topic: "Linear Models with linear algebra", lecture: 05_linear_models}
-    - {date: "Fri Mar 5", topic: "Tree vs. hyperplane: How do the methods compare?", type: lab, data: "", pdf: "", hw: ""}
+    - {date: "Fri Mar 5", topic: "Tree vs. hyperplane: How do the methods compare?", type: lab, data: "", pdf: ""}
 
 - unit: Spring break
   sessions:
     - {date: "Mar 6–14", topic: "Spring break", type: break}
 
 - unit: Feature Spaces
+  hw: ""
   sessions: 
     - {date: "Mon Mar 15", topic: "Multiple Linear Regression"}
     - {date: "Wed Mar 17", topic: "Multiple Linear Regression with sklearn", lecture: 05_linear_models}
-    - {date: "Fri Mar 19", topic: "Hedonic Pricing: What is the price of a house?", type: lab, data: "", pdf: "", hw: ""}
+    - {date: "Fri Mar 19", topic: "Hedonic Pricing: What is the price of a house?", type: lab, data: "", pdf: ""}
 
 - unit: Feature Engineering
+  hw: ""
   sessions: 
     - {date: "Mon Mar 22", topic: "Bias-Variance Tradeoff"}
     - {date: "Wed Mar 24", topic: "Bias-Variance Tradeoff", lecture: 06_model_selection}
-    - {date: "Fri Mar 26", topic: "Does adding more information improve predictions?", type: lab, data: "", pdf: "", hw: ""}
+    - {date: "Fri Mar 26", topic: "Does adding more information improve predictions?", type: lab, data: "", pdf: ""}
 
 - unit: Model Validation
+  hw: ""
   sessions: 
     - {date: "Mon Mar 29", topic: "Cross Validation"}
     - {date: "Wed Mar 31", topic: "Train Test Split with sklearn", lecture: 06_model_selection}
-    - {date: "Fri Apr 2", topic: "Which competing model is trusthworthy?", type: lab, data: "", pdf: "", hw: ""}
+    - {date: "Fri Apr 2", topic: "Which competing model is trusthworthy?", type: lab, data: "", pdf: ""}
 
 - unit: Pipelines 
+  hw: ""
   sessions: 
     - {date: "Mon Apr 5", topic: "Target Leakage"}
     - {date: "Wed Apr 7", topic: "Pipelines with sklearn", lecture: 15_pipelines}
-    - {date: "Fri Apr 9", hw: ""}
+    - {date: "Fri Apr 9"}
 
 - unit: Overfitting
+  hw: ""
   sessions: 
     - {date: "Mon Apr 12", topic: "Regularization"}
     - {date: "Wed Apr 14", topic: "Lasso and Ridge with sklearn", lecture: 07_regularization}
-    - {date: "Fri Apr 16", topic: "Genomics: Which genes prevent cancer?", type: lab, data: "", pdf: "", hw: ""}
+    - {date: "Fri Apr 16", topic: "Genomics: Which genes prevent cancer?", type: lab, data: "", pdf: ""}
 
 - unit: Binary Classification
+  hw: ""
   sessions: 
     - {date: "Mon Apr 19", topic: "Logistic Regression"}
     - {date: "Wed Apr 21", topic: "Logistic Regression with sklearn", lecture: 08_latent_variable_models}
-    - {date: "Fri Apr 23", topic: "Heart Attacks: who is likely to die of a heart attack?", type: lab, data: "", pdf: "", hw: ""}
+    - {date: "Fri Apr 23", topic: "Heart Attacks: who is likely to die of a heart attack?", type: lab, data: "", pdf: ""}
 
 - unit: Categorical Classification
+  hw: ""
   sessions: 
     - {date: "Mon Apr 26", topic: "Multinomial Logistic Regression"}
     - {date: "Wed Apr 28", topic: "Multinomial Logistic Regression with sklearn", lecture: 08_latent_variable_models}
-    - {date: "Fri Apr 30", topic: "Demand Estimation: Which products are the most profitable?", type: lab, data: "", pdf: "", hw: ""}
+    - {date: "Fri Apr 30", topic: "Demand Estimation: Which products are the most profitable?", type: lab, data: "", pdf: ""}
 
 - unit: Intro to Neural Networks 
+  hw: ""
   sessions: 
     - {date: "Mon May 3", topic: "Neural Networks" }
     - {date: "Wed May 5", topic: "Neural Networks with sklearn"}

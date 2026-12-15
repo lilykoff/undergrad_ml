@@ -59,14 +59,14 @@ Coding sessions link to the lecture slides and the notebook on GitHub, and labs 
         {%- elsif s.pdf == "" -%}
           {%- if s.lecture or s.data or s.notes or s.lab %} · {% endif -%}<span class="tbd" title="Not posted yet">Lab questions (PDF)</span>
         {%- endif -%}
-        {%- if s.hw and s.hw != "" -%}
-          <br><a href="{{ s.hw | relative_url }}">Homework</a>
-        {%- elsif s.hw == "" -%}
-          <br><span class="tbd" title="Not posted yet">Homework</span>
-        {%- endif -%}
       </td>
     </tr>
   {%- endfor %}
+  {%- if unit.hw and unit.hw != "" %}
+    <tr><td><strong>Homework</strong></td><td></td><td><a href="{{ unit.hw | relative_url }}">Homework</a></td></tr>
+  {%- elsif unit.hw == "" %}
+    <tr><td><strong>Homework</strong></td><td></td><td><span class="tbd" title="Not posted yet">Homework</span></td></tr>
+  {%- endif %}
   </tbody>
 </table>
 {% endfor %}
