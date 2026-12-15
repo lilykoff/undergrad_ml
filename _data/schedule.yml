@@ -1,7 +1,9 @@
 # Edit this file to update the schedule on the website.
 #
 # Each unit can have:
-#   hw:      homework file for the unit, e.g. "hw/hw_eda.pdf" (shown as a Homework row under the unit); leave as "" until ready (shows greyed out)
+#   hw:        homework file for the unit, e.g. "hw/hw_eda.pdf"
+#   solutions: homework solutions file, e.g. "hw/hw_eda_solutions.pdf"
+#   Both show as one row of links under the unit; leave as "" until ready (shows greyed out).
 #
 # Each session can have:
 #   lecture: folder name under lectures/ (gives Slides / Notebook links)
@@ -16,12 +18,14 @@
 
 - unit: Intro 
   hw: ""
+  solutions: ""
   sessions: 
     - {date: "Wed Jan 20", topic: "Introduction and Environment Setup"}
     - {date: "Fri Jan 22", topic: "Data Wrangling", lecture: 00_wrangling}
 
 - unit: Data Cleaning and EDA 
   hw: "hw/hw_eda.pdf"
+  solutions: ""
   sessions: 
     - {date: "Mon Jan 25", topic: "Exploratory Data Analysis and Visualization", notes: [{label: "Board notes (PDF)", path: "board_notes/EDA_Visualization.pdf"}]}
     - {date: "Wed Jan 27", topic: "EDA and Visualization in Python and R", lecture: 01_eda}
@@ -29,6 +33,7 @@
 
 - unit: Making Predictions
   hw: ""
+  solutions: ""
   sessions: 
     - {date: "Mon Feb 1", topic: "Conditional Probability"}
     - {date: "Wed Feb 3", topic: "Confusion Matrices with pd.crosstab"}
@@ -36,6 +41,7 @@
 
 - unit: Regression
   hw: ""
+  solutions: ""
   sessions: 
     - {date: "Mon Feb 8", topic: "Regression Trees"}
     - {date: "Wed Feb 10", topic: "Regression Trees with sklearn", lecture: 09_trees}
@@ -43,6 +49,7 @@
 
 - unit: Classification
   hw: ""
+  solutions: ""
   sessions: 
     - {date: "Mon Feb 15", topic: "Classification Trees"}
     - {date: "Wed Feb 17", topic: "Classification Trees with sklearn", lecture: 09_trees}
@@ -50,6 +57,7 @@
 
 - unit: Ensemble Learning
   hw: ""
+  solutions: ""
   sessions: 
     - {date: "Mon Feb 22", topic: "Ensemble Learning"}
     - {date: "Wed Feb 24", topic: "Random Forests with sklearn", lecture: 10_ensembles}
@@ -57,6 +65,7 @@
 
 - unit: Models with Weights
   hw: ""
+  solutions: ""
   sessions: 
     - {date: "Mon Mar 1", topic: "Linear Regression"}
     - {date: "Wed Mar 3", topic: "Linear Models with linear algebra", lecture: 05_linear_models}
@@ -68,6 +77,7 @@
 
 - unit: Feature Spaces
   hw: ""
+  solutions: ""
   sessions: 
     - {date: "Mon Mar 15", topic: "Multiple Linear Regression"}
     - {date: "Wed Mar 17", topic: "Multiple Linear Regression with sklearn", lecture: 05_linear_models}
@@ -75,6 +85,7 @@
 
 - unit: Feature Engineering
   hw: ""
+  solutions: ""
   sessions: 
     - {date: "Mon Mar 22", topic: "Bias-Variance Tradeoff"}
     - {date: "Wed Mar 24", topic: "Bias-Variance Tradeoff", lecture: 06_model_selection}
@@ -82,6 +93,7 @@
 
 - unit: Model Validation
   hw: ""
+  solutions: ""
   sessions: 
     - {date: "Mon Mar 29", topic: "Cross Validation"}
     - {date: "Wed Mar 31", topic: "Train Test Split with sklearn", lecture: 06_model_selection}
@@ -89,6 +101,7 @@
 
 - unit: Pipelines 
   hw: ""
+  solutions: ""
   sessions: 
     - {date: "Mon Apr 5", topic: "Target Leakage"}
     - {date: "Wed Apr 7", topic: "Pipelines with sklearn", lecture: 15_pipelines}
@@ -96,6 +109,7 @@
 
 - unit: Overfitting
   hw: ""
+  solutions: ""
   sessions: 
     - {date: "Mon Apr 12", topic: "Regularization"}
     - {date: "Wed Apr 14", topic: "Lasso and Ridge with sklearn", lecture: 07_regularization}
@@ -103,6 +117,7 @@
 
 - unit: Binary Classification
   hw: ""
+  solutions: ""
   sessions: 
     - {date: "Mon Apr 19", topic: "Logistic Regression"}
     - {date: "Wed Apr 21", topic: "Logistic Regression with sklearn", lecture: 08_latent_variable_models}
@@ -110,6 +125,7 @@
 
 - unit: Categorical Classification
   hw: ""
+  solutions: ""
   sessions: 
     - {date: "Mon Apr 26", topic: "Multinomial Logistic Regression"}
     - {date: "Wed Apr 28", topic: "Multinomial Logistic Regression with sklearn", lecture: 08_latent_variable_models}
@@ -117,6 +133,7 @@
 
 - unit: Intro to Neural Networks 
   hw: ""
+  solutions: ""
   sessions: 
     - {date: "Mon May 3", topic: "Neural Networks" }
     - {date: "Wed May 5", topic: "Neural Networks with sklearn"}

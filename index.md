@@ -62,10 +62,13 @@ Coding sessions link to the lecture slides and the notebook on GitHub, and labs 
       </td>
     </tr>
   {%- endfor %}
-  {%- if unit.hw and unit.hw != "" %}
-    <tr><td><strong>Homework</strong></td><td></td><td><a href="{{ unit.hw | relative_url }}">Homework</a></td></tr>
-  {%- elsif unit.hw == "" %}
-    <tr><td><strong>Homework</strong></td><td></td><td><span class="tbd" title="Not posted yet">Homework</span></td></tr>
+  {%- if unit.hw or unit.hw == "" %}
+    <tr><td colspan="3">
+      {%- if unit.hw and unit.hw != "" -%}<a href="{{ unit.hw | relative_url }}">Homework</a>
+      {%- else -%}<span class="tbd" title="Not posted yet">Homework</span>{%- endif %} ·
+      {% if unit.solutions and unit.solutions != "" -%}<a href="{{ unit.solutions | relative_url }}">Solutions</a>
+      {%- else -%}<span class="tbd" title="Not posted yet">Solutions</span>{%- endif -%}
+    </td></tr>
   {%- endif %}
   </tbody>
 </table>
