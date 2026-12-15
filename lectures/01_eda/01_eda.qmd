@@ -27,36 +27,60 @@ py_require(c("pandas", "numpy", "matplotlib", "seaborn"))
 library(readr)
 library(dplyr)
 library(ggplot2)
+library(geomtextpath)
 ```
 
-## EDA is Powerful
+## Data visualization is powerful
 
 - Early 2010s: Anne Case and Angus Deaton plot US mortality by age group and see something strange: middle-aged white non-Hispanic mortality is *rising*
-- They dig in by cause of death, with Lung Cancer and Diabetes as dashed counterpoints:
 
-::: {layout-ncol=2}
 ![All-cause mortality, 2000-2015](./images/all_cause_mortality.png)
 
-![Mortality by cause, 2000-2015](./images/mortality_by_cause.png)
-:::
+## Data visualization is powerful
 
-- One of the most important trends of the last 25 years was found by making very simple plots
+- They dig in by cause of death: 
+
+![Mortality by cause, 2000-2015](./images/mortality_by_cause.png)
+
+
 
 ## Today
 
-- **Goal:** look at one or two variables, summarize them, and decide where the variation is
-- Data: `airbnb_hw.csv`, Airbnb listings in New York City
+- **Goal:** hands on data visualization and summarization
+We will explore: 
+    1. Calculating summaries (mean, median, SD, IQR)
+    2. How can the **mean** be misleading? 
+    3. How does **bin width/number of bins** change a histogram?
+    4. How does **bandwidth** change a density plot?
+    5. What happens when we **remove outliers**?
+    6. How do transformations like **sqrt** or **log** change the data?
+    
 - Code is shown in **Python** (pandas, seaborn) and **R** (base R, ggplot2). Use the tabs.
 
-1. One variable: histogram, long tails, statistics, density, ECDF, quantiles
-2. Outliers: IQR, boxplots, handling them
-3. Two variables: groups, scatter, correlation, tables
+## The Data
 
-## Setup and Data
-
-- Keep a few columns, give them short names, and make `Price` numeric (as in the wrangling lecture)
+- `airbnb_hw.csv`: about 30,000 Airbnb listings in New York City
+- We use six columns: `neighbourhood`, `room_type`, `beds`, `n_reviews` (number of reviews), `price` (dollars per night), and `rating` (review score out of 100)
 
 ::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: r-setup
+library(readr)     # Reading data
+library(dplyr)     # Data manipulation
+library(ggplot2)   # Plotting
+
+# Keep a few columns, give them short names, make Price numeric
+df = read_csv(here::here("data/airbnb_hw.csv"), show_col_types = FALSE)
+df = df |> janitor::clean_names()
+glimpse(df)
+df_small = 
+  df |> 
+  select(neighbourhood, room_type, beds, number_of_reviews, review_scores_rating, price)
+glimpse(df_small)
+```
 
 ### Python
 
@@ -67,228 +91,127 @@ import matplotlib.pyplot as plt   # Basic plotting
 import seaborn as sns             # Advanced plotting
 import pandas as pd               # Dataframes and basic statistics
 
+# Keep a few columns, give them short names, make Price numeric
 df = pd.read_csv("../../data/airbnb_hw.csv")
 df.columns = df.columns.str.strip()   # 'Neighbourhood ' has a trailing space
-df = df.rename(columns={"Neighbourhood": "neighbourhood", "Room Type": "room_type",
-                        "Beds": "beds", "Number Of Reviews": "n_reviews",
-                        "Price": "price_raw", "Review Scores Rating": "rating"})
-df["price"] = pd.to_numeric(df["price_raw"].astype(str).str.replace(r"[$,]", "", regex=True),
-                            errors="coerce")
-df = df[["neighbourhood", "room_type", "beds", "n_reviews", "price", "rating"]]
 df.head()
-```
-
-### R
-
-```{r}
-#| label: r-setup
-library(readr)     # Reading data
-library(dplyr)     # Data manipulation
-library(ggplot2)   # Plotting
-
-df <- read_csv("../../data/airbnb_hw.csv", show_col_types = FALSE)
-names(df) <- trimws(names(df))        # 'Neighbourhood ' has a trailing space
-df <- df |>
-  rename(neighbourhood = Neighbourhood, room_type = `Room Type`, beds = Beds,
-         n_reviews = `Number Of Reviews`, price_raw = Price,
-         rating = `Review Scores Rating`) |>
-  mutate(price = parse_number(as.character(price_raw))) |>
-  select(neighbourhood, room_type, beds, n_reviews, price, rating)
-head(df)
+df = df.rename(columns={"Neighbourhood": "neighbourhood", "Room Type": "room_type",
+                        "Beds": "beds", "Number Of Reviews": "number_of_reviews",
+                        "Price": "price", "Review Scores Rating": "review_scores_rating"})
+df["price"] = pd.to_numeric(df["price"].astype(str).str.replace(r"[$,]", "", regex=True),
+                            errors="coerce")
+df_small = df[["neighbourhood", "room_type", "beds", "number_of_reviews", "price", "review_scores_rating"]]
+df_small.head()
 ```
 
 :::
 
 # One Variable
 
-## The Histogram
+## Mean, Median, Spread
 
-- Split the range into $B$ bins of width $\Delta = (x_{max}-x_{min})/B$, count the observations in each, and draw bars
-- The picture changes with $B$, so it can feel arbitrary
+- **Mean:** add everything up and divide by the number of observations
+- **Median:** the middle value of the sorted data 
+- **Standard deviation:** roughly, how far a typical observation is from the mean
+- **Interquartile Range (IQR)**: difference between 25th and 75th percentile
+- (pandas and R divide by $N-1$ when computing variances and standard deviations; NumPy divides by $N$ unless you say `ddof=1`)
+
+## Mean, Median, Spread
+
+Let's calculate these summaries for the price column 
 
 ::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: r-summary
+summary(df_small$price)
+sd(df_small$price)
+```
 
 ### Python
 
 ```{python}
-#| label: py-hist
-sns.histplot(data=df, x="price")
+#| label: py-summary
+print(df_small["price"].describe())
+print(df_small["price"].std())
+```
+
+:::
+
+## Mean, Median, Spread
+
+The mean is `r round(mean(df_small$price), 2)` and the median is `r median(df_small$price)`
+
+Which one of these is the **typical** value? 
+
+
+## Mean, Median, Spread
+
+Share of listings that are less than the mean: 
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+sum(df_small$price < mean(df_small$price)) / length(df_small$price)
+
+```
+
+### Python
+
+```{python}
+#| label: py-share
+print((df_small["price"] < df_small["price"].mean()).sum() / len(df_small["price"]))
+```
+
+:::
+
+## Mean, Median, Spread
+
+Hard to pick one summary when we can't see all of the data 
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+df_small |> 
+  ggplot(aes(x = price)) +
+  geom_histogram(color = "black") 
+
+# only show prices from 0 to 1000 for now 
+df_small |> 
+  ggplot(aes(x = price)) +
+  geom_histogram(color = "black") +
+  scale_x_continuous(limits = c(0, 1000)) +
+  geom_labelvline(xintercept = median(df_small$price), label = "median", color = "red",linetype = "dashed") +
+  geom_labelvline(xintercept = mean(df_small$price), label = "mean", color = "blue",linetype = "dashed")
+
+```
+
+### Python
+
+```{python}
+#| label: py-mean-hist
+# default: 30 bins, like ggplot2's geom_histogram()
+sns.histplot(data=df_small, x="price", bins=30, color="0.35", edgecolor="black")
 plt.show()
-```
 
-### R
-
-```{r}
-#| label: r-hist
-ggplot(df, aes(x = price)) + geom_histogram(bins = 30)
-```
-
-:::
-
-## Long Tails
-
-- A **right-skewed** (heavy-tailed) variable: a huge number of small values, and a few enormous ones
-- Fix with a transformation: `log` if all values are positive, `arcsinh` if there are zeros
-
-$$
-\operatorname{arcsinh}(x) = \ln\!\big(x + \sqrt{x^2+1}\big) \approx x \text{ for small } x, \quad \approx \ln(2x) \text{ for large } x
-$$
-
-::: {.panel-tabset}
-
-### Python
-
-```{python}
-#| label: py-log
-df["log_price"] = np.log(df["price"])               # price is always > 0
-df["ihs_reviews"] = np.arcsinh(df["n_reviews"])     # n_reviews has zeros
-fig, ax = plt.subplots(1, 2, figsize=(9, 3.2))
-sns.histplot(df["price"], ax=ax[0])
-sns.histplot(df["log_price"], ax=ax[1])
-plt.show()
-```
-
-### R
-
-```{r}
-#| label: r-log
-df$log_price <- log(df$price)               # price is always > 0
-df$ihs_reviews <- asinh(df$n_reviews)       # n_reviews has zeros
-par(mfrow = c(1, 2))
-hist(df$price, main = "price")
-hist(df$log_price, main = "log(price)")
-```
-
-:::
-
-## Mean, Variance, Standard Deviation
-
-- A **sample** of size $N$ is $X = [x_1, \dots, x_N]$. Then
-
-$$
-\bar{x} = \frac{1}{N} \sum_{i=1}^N x_i, \qquad
-s^2 = \frac{1}{N} \sum_{i=1}^N (x_i - \bar{x})^2, \qquad
-s = \sqrt{s^2}
-$$
-
-- **Careful:** pandas and R divide the variance by $N-1$, not $N$. The difference vanishes as $N$ grows.
-
-::: {.panel-tabset}
-
-### Python
-
-```{python}
-#| label: py-stats
-x = df["price"]
-print(x.describe())
-print("var, divide by N-1:", x.var())
-print("var, divide by N  :", x.var(ddof=0))
-```
-
-### R
-
-```{r}
-#| label: r-stats
-x <- df$price
-summary(x)
-cat("var, divide by N-1:", var(x), "\n")
-cat("var, divide by N  :", mean((x - mean(x))^2), "\n")
-```
-
-:::
-
-## Kernel Density Plots
-
-- Histograms depend on the bins. Instead, put a small bump on every data point and add them up: a **kernel density estimate**
-- The **bandwidth** plays the role of bin width: small is spiky, large is over-smoothed
-
-::: {.panel-tabset}
-
-### Python
-
-```{python}
-#| label: py-kde
-sns.kdeplot(df["log_price"], label="default")
-sns.kdeplot(df["log_price"], bw_adjust=0.2, label="bw_adjust = 0.2")
-sns.kdeplot(df["log_price"], bw_adjust=3, label="bw_adjust = 3")
+# only show prices from 0 to 1000 for now
+x = df_small.loc[df_small["price"].between(0, 1000), "price"]
+sns.histplot(x=x, bins=30, binrange=(0, 1000), color="0.35", edgecolor="black")
+plt.axvline(df_small["price"].median(), color="red", linestyle="--", label="median")
+plt.axvline(df_small["price"].mean(), color="blue", linestyle="--", label="mean")
+plt.xlim(0, 1000)
 plt.legend()
 plt.show()
 ```
 
-### R
-
-```{r}
-#| label: r-kde
-ggplot(df, aes(x = log_price)) +
-  geom_density(aes(color = "default")) +
-  geom_density(aes(color = "adjust = 0.2"), adjust = 0.2) +
-  geom_density(aes(color = "adjust = 3"), adjust = 3) +
-  labs(color = NULL)
-```
-
 :::
 
-## The ECDF
-
-- No bins, no bandwidth: at each $x$, plot the share of observations at or below $x$
-
-$$
-\hat{F}_N(x) = \frac{1}{N} \sum_{i=1}^N \mathbf{1}\{x_i \le x\}
-$$
-
-- It rises from 0 to 1 with a jump at every value in the data (pandas has no ECDF method; use seaborn)
-
-::: {.panel-tabset}
-
-### Python
-
-```{python}
-#| label: py-ecdf
-sns.ecdfplot(df["price"])
-plt.xlim(0, 1000)
-plt.show()
-```
-
-### R
-
-```{r}
-#| label: r-ecdf
-ggplot(df, aes(x = price)) + stat_ecdf() + coord_cartesian(xlim = c(0, 1000))
-```
-
-:::
-
-## Median and Quantiles
-
-- The **$q$-quantile**: the value with a share $q$ of the data below it. Go up the ECDF to height $q$, then across and down. The **median** is the .5-quantile
-- The median is **robust**: changing extreme values barely moves it, but can move the mean a lot
-- The **five-number summary**: min, .25, .5 (median), .75, max
-
-::: {.panel-tabset}
-
-### Python
-
-```{python}
-#| label: py-robust
-x = df["price"]
-x_new = pd.concat([x, pd.Series([1_000_000])])      # add one absurd listing
-print("mean  :", round(x.mean(), 2), "->", round(x_new.mean(), 2))
-print("median:", x.median(), "->", x_new.median())
-print(np.nanquantile(x, [0, .25, .5, .75, 1]))      # five-number summary
-```
-
-### R
-
-```{r}
-#| label: r-robust
-x <- df$price
-x_new <- c(x, 1e6)                                  # add one absurd listing
-cat("mean  :", round(mean(x), 2), "->", round(mean(x_new), 2), "\n")
-cat("median:", median(x), "->", median(x_new), "\n")
-quantile(x, c(0, .25, .5, .75, 1), na.rm = TRUE)    # five-number summary
-```
-
-:::
 
 ## Always, always, always, look at your data
 
@@ -301,212 +224,524 @@ quantile(x, c(0, .25, .5, .75, 1), na.rm = TRUE)    # five-number summary
 - How *useful* is it to say, "The average yearly salary of a lawyer is about \$100k?"
 - Statistics can be incredibly misleading
 
+## Histograms
+
+- Choose a **bin width** $w$. Starting at the minimum, cut the range into bins of that width, count the observations in each, and draw a bar for each count
+- Histogram of prices (only looking at prices $<1000$ for now) using bin width of $100$
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: r-hist
+df_small |> 
+  ggplot(aes(x = price)) +
+  geom_histogram(color = "black", binwidth = 100) +
+  scale_x_continuous(limits = c(0, 1000), breaks = seq(0, 1000, 100)) 
+
+```
+
+### Python
+
+```{python}
+#| label: py-hist
+# ggplot2 centers bins on multiples of the bin width, so the bins start at -50
+x = df_small.loc[df_small["price"].between(0, 1000), "price"]
+sns.histplot(x=x, binwidth=100, binrange=(-50, 1050), color="0.35", edgecolor="black")
+plt.xticks(range(0, 1001, 100))
+plt.xlim(-50, 1050)
+plt.show()
+```
+
+:::
+
+## Activity: How Does Bin Width Change a Histogram?
+
+- Edit the `binwidth` parameter and rerun for a bunch of different widths. What happens? 
+- R also has a `bins` argument. What happens if you vary that? 
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: r-bins
+#| fig-width: 13
+#| fig-height: 2.8
+
+
+widths = c(1, 5, 25, 100)                         
+
+for (w in widths) {
+  p =
+    df_small |>
+    ggplot(aes(x = price)) +
+    geom_histogram(color = "black", binwidth = w) +
+    scale_x_continuous(limits = c(0, 1000), breaks = seq(0, 1000, 100))   +
+    labs(title = paste0("bin width = ", w))
+  
+  print(p)
+}
+
+bins = c(5, 10, 20, 30, 50)
+
+for (b in bins) {
+  p =
+    df_small |>
+    ggplot(aes(x = price)) +
+    geom_histogram(color = "black", bins = b) +
+    scale_x_continuous(limits = c(0, 1000), breaks = seq(0, 1000, 100)) +
+    labs(title = paste0("number bins = ", b))
+  print(p)
+}
+
+```
+
+### Python
+
+```{python}
+#| label: py-bins
+#| fig-width: 13
+#| fig-height: 2.8
+x = df_small.loc[df_small["price"].between(0, 1000), "price"]
+
+widths = [1, 5, 25, 100]
+
+for w in widths:
+    sns.histplot(x=x, binwidth=w, binrange=(-w / 2, 1000 + w / 2), color="0.35", edgecolor="black")
+    plt.xticks(range(0, 1001, 100))
+    plt.xlim(-50, 1050)
+    plt.title(f"bin width = {w}")
+    plt.show()
+
+bins = [5, 10, 20, 30, 50]
+
+for b in bins:
+    w = 1000 / (b - 1)   # same rule as ggplot2's `bins` argument
+    sns.histplot(x=x, bins=b, binrange=(-w / 2, 1000 + w / 2), color="0.35", edgecolor="black")
+    plt.xticks(range(0, 1001, 100))
+    plt.xlim(-50, 1050)
+    plt.title(f"number bins = {b}")
+    plt.show()
+```
+
+:::
+
+::: {.callout-tip title="Questions for discussion"}
+- At width 1 there are spikes. Where? Why would prices bunch up at certain values?
+- Is a bin width of 100 hiding anything important? Which width would you show in a report?
+- Try `review_scores_rating` or `number_of_reviews` (and a width of 1 or 2). What is different about these variables?
+- What happens as the width gets very small (try 0.5)? Very large (try 400)?
+:::
+
+
+
+## Density Plots
+
+- A density plot is like a **smoothed histogram**. Put a small smooth bump on every observation and add the bumps up
+- The **bandwidth** controls how wide each bump is (kind of like the bin width above)
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: r-kde
+
+df_small |> 
+  ggplot(aes(x = price)) +
+  geom_density(fill = "grey") +
+  scale_x_continuous(limits = c(0, 1000), breaks = seq(0, 1000, 100)) 
+```
+
+### Python
+
+```{python}
+#| label: py-kde
+x = df_small.loc[df_small["price"].between(0, 1000), "price"]
+# R's default bandwidth rule (bw.nrd0); seaborn's default is different
+bw = 0.9 * min(x.std(), (x.quantile(.75) - x.quantile(.25)) / 1.34) * len(x) ** (-0.2)
+# seaborn's bw_method is a multiple of the standard deviation, so divide bw by it
+sns.kdeplot(x=x, bw_method=bw / x.std(), fill=True, color="grey", cut=0)
+plt.xticks(range(0, 1001, 100))
+plt.show()
+```
+
+:::
+
+## Activity: How Does Bandwidth Change a Density Plot?
+
+- The bandwidth $h$ is the width of each bump, in dollars. Run it, then **edit `bandwidths`**
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: r-bw
+#| fig-width: 13
+#| fig-height: 2.8
+
+bandwidths = c(1, 3, 10, 40)     
+
+for(h in bandwidths) {
+  p = df_small |>
+    ggplot(aes(x = price)) +
+    geom_density(fill = "grey", bw = h) +
+    scale_x_continuous(limits = c(0, 1000), breaks = seq(0, 1000, 100)) +
+    labs(title = paste0("bandwidth = ", h))
+  print(p)
+}
+
+```
+
+### Python
+
+```{python}
+#| label: py-bw
+#| fig-width: 13
+#| fig-height: 2.8
+x = df_small.loc[df_small["price"].between(0, 1000), "price"]
+
+bandwidths = [1, 3, 10, 40]
+
+for h in bandwidths:
+    # seaborn's bw_method is a multiple of the standard deviation, so divide h by it
+    sns.kdeplot(x=x, bw_method=h / x.std(), fill=True, color="grey", cut=0)
+    plt.xticks(range(0, 1001, 100))
+    plt.title(f"bandwidth = {h}")
+    plt.show()
+```
+
+:::
+
+::: {.callout-tip title="Questions for discussion"}
+- Compare the small bandwidths with the narrow histograms from the previous activity. What do they have in common? 
+- Which bandwidth would you show in a report?
+- Try `review_scores_rating` with $h = 0.5, 2, 5$. How does the right edge (the maximum is 100) look?
+:::
+
+
+
+## Quantiles, IQR, and Boxplots
+
+- A **boxplot** draws the median and the quartiles (0.25 and 0.75 quantiles). Points more than $1.5 \times IQR$ beyond the quartiles (the **fences**) are plotted individually as outliers
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: r-box
+#| fig-height: 2.5
+
+df_small |> 
+  ggplot(aes(x = price)) +
+  geom_boxplot() +
+  theme(axis.text.y = element_blank(),
+        axis.ticks.y = element_blank())
+
+```
+
+### Python
+
+```{python}
+#| label: py-box
+#| fig-height: 2.5
+sns.boxplot(x=df_small["price"], color="white")
+plt.yticks([])
+plt.show()
+```
+
+:::
+
+
+
 # Outliers
 
-## Boxplots and Whiskers
+## What Do We Do With an Outlier?
 
-- The **interquartile range** is $IQR = Q_{.75} - Q_{.25}$: the spread of the middle 50%, robust to extreme values
-- A **boxplot** draws the five-number summary. Points beyond $Q_{.75} + 1.5\,IQR$ or $Q_{.25} - 1.5\,IQR$ are plotted individually as "outliers", though that word is squishy
+- First ask: **is it real?** If it is certainly a mistake (e.g, human height of 60 feet), we can probably remove as a data error (in previous example, should have been 60 inches). 
+- Options for outliers:
+    - **Keep** it, and use outlier-robust summaries (median, IQR)
+    - **Drop** it
+    - **Winsorize**: clip values beyond a certain quantile to that quantile
+    - **Transform** the variable (sqrt, log) to squash the long tail
+
+## Activity: What Happens When We Remove Outliers?
+
+- Get rid of the outliers using the upper fence 1.5*IQR rule 
+- **Note**: 1.5 is somewhat arbitrary here -- this is just what a typical boxplot uses to denote outliers. We could change this. 
 
 ::: {.panel-tabset}
-
-### Python
-
-```{python}
-#| label: py-whiskers
-q25, q75 = np.nanquantile(df["price"], [.25, .75])
-iqr = q75 - q25
-upper_whisker = q75 + 1.5 * iqr
-lower_whisker = q25 - 1.5 * iqr
-print(iqr, lower_whisker, upper_whisker)
-sns.boxplot(x=df["price"])
-plt.show()
-```
 
 ### R
 
 ```{r}
-#| label: r-whiskers
-q <- quantile(df$price, c(.25, .75), na.rm = TRUE)
-iqr <- q[[2]] - q[[1]]
-upper_whisker <- q[[2]] + 1.5 * iqr
-lower_whisker <- q[[1]] - 1.5 * iqr
-c(iqr, lower_whisker, upper_whisker)
-ggplot(df, aes(x = price)) + geom_boxplot()
+#| label: r-outlier
+#| fig-height: 2.8
+
+k = 1.5                                  # <- try 3 or 5 (1.5 is the boxplot rule)
+q = quantile(df_small$price, c(.25, .75))
+iqr = q[[2]] - q[[1]]
+lower = q[[1]] - k * iqr
+upper = q[[2]] + k * iqr
+
+df_small_outliers = 
+  df_small |> 
+  mutate(price_outliers_dropped = if_else(price >= lower & price <= upper, price, NA_real_))
+
+
+df_small_outliers |> 
+  tidyr::pivot_longer(cols = contains("price")) |> 
+  ggplot(aes(x = value)) +
+  geom_boxplot() +
+  facet_wrap(.~name, nrow = 2, scales = "free_x") +
+  theme(axis.text.y = element_blank(),
+        axis.ticks.y = element_blank()) +
+  labs(x = "price")
+
+summary(df_small_outliers$price); sd(df_small_outliers$price)
+summary(df_small_outliers$price_outliers_dropped); sd(df_small_outliers$price_outliers_dropped)
+
 ```
-
-:::
-
-## Handling Outliers
-
-- Outliers are data: hurricanes and market crashes are extreme, and we care about them. But a Ferrari in a used-Honda dataset may not belong
-- Three strategies:
-    1. **Drop** them (a handful of extreme values)
-    2. **Winsorize**: round values outside the whiskers to the nearest whisker (many moderate outliers)
-    3. **Transform**: take a log or arcsinh (a long smooth tail)
-
-::: {.panel-tabset}
 
 ### Python
 
 ```{python}
-#| label: py-winsor
-df["price_is_outlier"] = ((df["price"] < lower_whisker) |
-                          (df["price"] > upper_whisker)).astype(int)
-df["price_winsorize"] = np.clip(df["price"], lower_whisker, upper_whisker)
-print(df["price_is_outlier"].sum(), "outliers,", round(df["price_is_outlier"].mean() * 100, 1), "%")
-print("mean before:", round(df["price"].mean(), 2), " after:", round(df["price_winsorize"].mean(), 2))
+#| label: py-outlier
+#| fig-height: 2.8
+k = 1.5                                  # <- try 3 or 5 (1.5 is the boxplot rule)
+q1, q3 = df_small["price"].quantile([.25, .75])
+iqr = q3 - q1
+lower = q1 - k * iqr
+upper = q3 + k * iqr
 
-fig, ax = plt.subplots(1, 3, figsize=(10, 3))
-sns.boxplot(x=df["price"], ax=ax[0]).set_title("raw")
-sns.boxplot(x=df["price_winsorize"], ax=ax[1]).set_title("winsorized")
-sns.boxplot(x=df["log_price"], ax=ax[2]).set_title("log")
+df_small_outliers = df_small.assign(
+    price_outliers_dropped=df_small["price"].where((df_small["price"] >= lower) & (df_small["price"] <= upper)))
+
+fig, axes = plt.subplots(2, 1, figsize=(8, 3.6))
+for ax, name in zip(axes, ["price", "price_outliers_dropped"]):
+    sns.boxplot(x=df_small_outliers[name], color="white", ax=ax)
+    ax.set_title(name)
+    ax.set_yticks([])
+    ax.set_xlabel("price")
 plt.tight_layout()
 plt.show()
+
+print(df_small_outliers["price"].describe()); print(df_small_outliers["price"].std())
+print(df_small_outliers["price_outliers_dropped"].describe()); print(df_small_outliers["price_outliers_dropped"].std())
 ```
+
+:::
+
+::: {.callout-tip title="Questions for discussion"}
+- Which summary changed the most when the outliers were removed? Which barely moved?
+- Set `k` to 3, then 5. How many listings are removed each time? What happens to the mean and the sd?
+- Why do we call the median and the IQR **robust**?
+- Is a \$10,000 listing "real"? Is it the same kind of thing as the other listings?
+:::
+
+
+## Activity: What happens if we transform our data? 
+
+- Transformations like the natural (base $e$) logarithm, $\ln(x)$, or $\sqrt{x}$ will squash a long right tail 
+- Explore what the data look like with log and square root transforms
+
+
+::: {.panel-tabset}
 
 ### R
 
 ```{r}
-#| label: r-winsor
-df$price_is_outlier <- as.integer(df$price < lower_whisker | df$price > upper_whisker)
-df$price_winsorize <- pmin(pmax(df$price, lower_whisker), upper_whisker)
-cat(sum(df$price_is_outlier), "outliers,", round(mean(df$price_is_outlier) * 100, 1), "%\n")
-cat("mean before:", round(mean(df$price), 2), " after:", round(mean(df$price_winsorize), 2), "\n")
+#| label: r-outlier-price
+#| fig-width: 13
+#| fig-height: 2.8
 
-par(mfrow = c(1, 3))
-boxplot(df$price, horizontal = TRUE, main = "raw")
-boxplot(df$price_winsorize, horizontal = TRUE, main = "winsorized")
-boxplot(df$log_price, horizontal = TRUE, main = "log")
+df_small_outliers = 
+  df_small_outliers |> 
+  mutate(log_price = log(price),
+         sqrt_price = sqrt(price))
+
+df_small_outliers |> 
+  tidyr::pivot_longer(cols = contains("price")) |> 
+  mutate(name = factor(name, levels = c("price", "log_price", "sqrt_price", "price_outliers_dropped"))) |> 
+  ggplot(aes(x = value)) +
+  geom_boxplot() +
+  facet_wrap(.~name, nrow = 4) +
+  theme(axis.text.y = element_blank(),
+        axis.ticks.y = element_blank()) +
+  labs(x = "price")
+
+df_small_outliers |> 
+  tidyr::pivot_longer(cols = contains("price")) |> 
+  mutate(name = factor(name, levels = c("price", "log_price", "sqrt_price", "price_outliers_dropped"))) |> 
+  ggplot(aes(x = value)) +
+  geom_histogram(color = "black") + 
+  facet_wrap(.~name, nrow = 1, scales = "free_x") +
+  labs(x = "price")
+
+summary(df_small_outliers$log_price); sd(df_small_outliers$log_price)
+summary(df_small_outliers$sqrt_price); sd(df_small_outliers$sqrt_price)
+```
+
+### Python
+
+```{python}
+#| label: py-outlier-price
+#| fig-width: 13
+#| fig-height: 2.8
+df_small_outliers = df_small_outliers.assign(
+    log_price=np.log(df_small_outliers["price"]),
+    sqrt_price=np.sqrt(df_small_outliers["price"]))
+
+cols = ["price", "log_price", "sqrt_price", "price_outliers_dropped"]
+
+fig, axes = plt.subplots(4, 1, figsize=(8, 6))
+for ax, name in zip(axes, cols):
+    sns.boxplot(x=df_small_outliers[name], color="white", ax=ax)
+    ax.set_title(name)
+    ax.set_yticks([])
+    ax.set_xlabel("price")
+plt.tight_layout()
+plt.show()
+
+fig, axes = plt.subplots(1, 4, figsize=(13, 2.8))
+for ax, name in zip(axes, cols):
+    sns.histplot(x=df_small_outliers[name], bins=30, color="0.35", edgecolor="black", ax=ax)
+    ax.set_title(name)
+    ax.set_xlabel("price")
+plt.tight_layout()
+plt.show()
+
+print(df_small_outliers["log_price"].describe()); print(df_small_outliers["log_price"].std())
+print(df_small_outliers["sqrt_price"].describe()); print(df_small_outliers["sqrt_price"].std())
 ```
 
 :::
+
+::: {.callout-tip title="Questions for discussion"}
+- Which transformation makes the histogram look most symmetric? Which one leaves the most outliers?
+- Try `review_scores_rating`. Ratings pile up at 100, with a tail to the *left*. Does the log help?
+- Try `number_of_reviews.` What happens to the log for the listings with zero reviews? 
+:::
+
 
 # Two Variables
 
 ## Comparing Groups
 
-- Numeric $Y$ by categorical $X$: draw a density (or **violin**, a density mirrored around a boxplot) for each category, or compute a statistic for each
+- If $Y$ is **categorical** (like room type), compute statistics and make the plots we have seen **separately for each group**
 
 ::: {.panel-tabset}
-
-### Python
-
-```{python}
-#| label: py-groups
-fig, ax = plt.subplots(1, 2, figsize=(10, 3.4))
-sns.kdeplot(data=df, x="log_price", hue="room_type", common_norm=False, ax=ax[0])
-sns.violinplot(data=df, x="room_type", y="log_price", inner="quart", fill=False, ax=ax[1])
-plt.tight_layout()
-plt.show()
-print(df.loc[:, ["price", "room_type"]].groupby("room_type").mean())
-```
 
 ### R
 
 ```{r}
 #| label: r-groups
-ggplot(df, aes(x = log_price, color = room_type)) + geom_density()
-ggplot(df, aes(x = room_type, y = log_price)) +
-  geom_violin() +
-  geom_boxplot(width = .1, outlier.shape = NA)
+#| fig-height: 3
 df |>
   group_by(room_type) |>
-  summarize(mean_price = mean(price, na.rm = TRUE))
+  summarize(n = n(), mean = mean(price, na.rm = TRUE), median = median(price, na.rm = TRUE),
+            sd = sd(price, na.rm = TRUE))
+
+df |> 
+  ggplot(aes(x = room_type, y = log(price))) + 
+  geom_boxplot()
+
+
+df |> 
+  ggplot(aes(x = log(price), color = room_type, fill = room_type)) + 
+  geom_density(bw = .1, alpha = .5)
 ```
-
-:::
-
-## Scatter Plots and Correlation
-
-- Numeric $Y$ by numeric $X$: a **scatterplot**. With many points, use transparency
-- **Covariance** and **correlation** measure *linear* association:
-
-$$
-c_{XY} = \frac{1}{N} \sum_{i=1}^N (x_i-\bar{x})(y_i-\bar{y}), \qquad r_{XY} = \frac{c_{XY}}{s_X s_Y} \in [-1, 1]
-$$
-
-::: {.panel-tabset}
 
 ### Python
 
 ```{python}
-#| label: py-scatter
-sns.scatterplot(data=df, x="rating", y="log_price", alpha=.1)
+#| label: py-groups
+#| fig-height: 3
+print(df.groupby("room_type")["price"].agg(n="size", mean="mean", median="median", sd="std"))
+
+d = df.assign(log_price=np.log(df["price"]))
+
+sns.boxplot(data=d, x="room_type", y="log_price", color="white")
 plt.show()
-var_list = ["price", "beds", "n_reviews", "rating"]
-print(df.loc[:, var_list].corr(numeric_only=True).round(3))
+
+for name, g in d.groupby("room_type"):
+    # absolute bandwidth 0.1, as in the R chunk
+    sns.kdeplot(x=g["log_price"], bw_method=0.1 / g["log_price"].std(), fill=True, alpha=.5, cut=0, label=name)
+plt.xlabel("log(price)")
+plt.legend(title="room_type")
+plt.show()
 ```
+
+:::
+
+::: {.callout-tip title="Questions for discussion"}
+- Which room type is most expensive? Which has the most spread?
+- Why do we plot `log(price)` instead of `price` here? Try `y = "price"` and compare.
+:::
+
+
+## Scatter Plots and Correlation
+
+- If $Y$ is **numeric**, plot the points $(x_i, y_i)$ in a **scatterplot**
+- The **correlation** $r$ summarizes the *linear* relationship, from $-1$ to $1$. Near $\pm 1$ is a strong linear relationship; the sign is the direction; near 0 means no linear relationship
+
+::: {.panel-tabset}
 
 ### R
 
 ```{r}
 #| label: r-scatter
-ggplot(df, aes(x = rating, y = log_price)) + geom_point(alpha = .1)
-var_list <- c("price", "beds", "n_reviews", "rating")
-round(cor(df[var_list], use = "pairwise.complete.obs"), 3)
+#| fig-height: 3
+
+
+var_list = c("beds", "number_of_reviews", "review_scores_rating")
+for(v in var_list) {
+  cor = cor(df[[v]], log(df_small$price), use = "complete")
+  p = df_small |> 
+    select(var = all_of(v), price) |> 
+    ggplot(aes(x = var, y = log(price))) +
+    geom_point() +
+    labs(x = paste0(v), title = paste0("correlation = ", round(cor, 2))) +
+    geom_smooth(method = "lm", se = FALSE)
+  print(p)
+}
 ```
-
-:::
-
-## Correlation Misses Non-Linear Patterns
-
-- A perfect relationship, $y = x^2$ (plus a little noise), with correlation near zero:
-
-::: {.panel-tabset}
 
 ### Python
 
 ```{python}
-#| label: py-nonlinear
-rng = np.random.default_rng(0)
-x = rng.uniform(-1, 1, 500)
-y = x**2 + rng.normal(0, .05, 500)
-print("correlation:", np.corrcoef(x, y)[0, 1].round(3))
-sns.scatterplot(x=x, y=y, alpha=.4)
-plt.show()
-```
+#| label: py-scatter
+#| fig-height: 3
+d = df.assign(log_price=np.log(df["price"]))
 
-### R
-
-```{r}
-#| label: r-nonlinear
-set.seed(0)
-x <- runif(500, -1, 1)
-y <- x^2 + rnorm(500, 0, .05)
-cat("correlation:", round(cor(x, y), 3), "\n")
-ggplot(data.frame(x, y), aes(x, y)) + geom_point(alpha = .4)
+var_list = ["beds", "number_of_reviews", "review_scores_rating"]
+for v in var_list:
+    r = d[v].corr(d["log_price"])        # uses rows where both are present
+    sns.regplot(data=d, x=v, y="log_price", ci=None,
+                scatter_kws={"color": "black"}, line_kws={"color": "blue"})
+    plt.xlabel(v)
+    plt.ylabel("log(price)")
+    plt.title(f"correlation = {round(r, 2)}")
+    plt.show()
 ```
 
 :::
 
-## Contingency Tables
-
-- Categorical by categorical: tabulate the co-occurrences, and normalize to see proportions
-
-::: {.panel-tabset}
-
-### Python
-
-```{python}
-#| label: py-crosstab
-print(pd.crosstab(df["room_type"], df["neighbourhood"]))
-pd.crosstab(df["room_type"], df["neighbourhood"], margins=True, normalize=True).round(3)
-```
-
-### R
-
-```{r}
-#| label: r-crosstab
-tab <- table(df$room_type, df$neighbourhood)
-tab
-round(addmargins(prop.table(tab)), 3)
-```
-
+::: {.callout-tip title="Questions for discussion"}
+- Which variable has the strongest correlation with `log(price)`? Is it strong?
+- Compute the correlation of `price` and `beds` **after removing the price outliers**. Does it change a lot? What does that say about outliers and correlation?
 :::
 
-## Exercise
 
-- Pick a numeric variable in the data other than `price`
-- Plot its histogram, ECDF and boxplot. Is it skewed? Does it have outliers? Would you drop, winsorize, or transform?
-- Compare it across a categorical variable, and find its correlation with the other numeric variables
+
+## Wrap-Up Exercise
+
+- Pick a numeric variable in the Airbnb data other than `price` (try `beds`, `number_of_reviews`, or `review_scores_rating`)
+- Make a histogram (try several bin widths) and a density plot (try several bandwidths)
+- Compute its mean and median. Is the mean an actual observation?
+- Does it have outliers? Would you keep, drop, winsorize, or transform them?
+- Compare it across `room_type`, and find its correlation with the other numeric variables

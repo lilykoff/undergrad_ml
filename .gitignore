@@ -6,3 +6,9 @@ data.zip
 *.DS_Store
 lectures_cp/*
 lectures_old/*
+lectures/*/*files/
+lectures/*/*cache/
+labs/*cache/*
+labs/*files/*
+lectures/*/*files/*
+lectures/*/*cache/*

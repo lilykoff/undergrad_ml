@@ -1,0 +1,385 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{statistics}
+
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs}
+\usepackage{tikz}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+\newtcolorbox{key}{colback=black!4,colframe=black!55,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\xb}{\bar{x}}
+\newcommand{\yb}{\bar{y}}
+\newcommand{\IQR}{\mathrm{IQR}}
+\newcommand{\partheading}[1]{\vspace{0.5em}{\Large\bfseries #1}\par\vspace{0.2em}\hrule\vspace{0.3em}}
+
+\title{\vspace{-1.5em}Exploratory Data Analysis and Visualization\\[-2pt]\large Board Notes}
+\author{Foundations of Machine Learning}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+\partheading{Part I: Exploratory Data Analysis}
+
+\textbf{Setup.} A \emph{sample} of size $N$ is observations $X=[x_1,\dots,x_N]$. Sorted values (\emph{order statistics}): $x_{(1)}\le x_{(2)}\le\cdots\le x_{(N)}$, so $x_{(1)}=\min$ and $x_{(N)}=\max$.
+
+\textbf{Example.} $X$ is the age of the $n=10$ Ph.D. students who sit on the third floor at SDS. \\
+$X = [23, 25, 25, 26, 27, 30, 30, 31, 32, 60]$. 
+
+
+
+\section{Numerical summaries}
+Arithmetic mean
+\[
+\xb=\frac1N\sum_{i=1}^N x_i
+\]
+Median
+\[
+\text{median}(x)=\begin{cases}
+    x_{((n+1)/2)} & n \text{ odd} \\[4pt]
+    \dfrac{x_{(n/2)} + x_{(n/2+1)}}{2} & n \text{ even}
+\end{cases}
+\]
+\textbf{Example.} $\xb = 30.9$. With $n=10$ (even), the median is $(x_{(5)}+x_{(6)})/2=(27+30)/2=28.5$.
+
+Variance and standard deviation (spread)
+\[
+s^2=\frac1{N-1}\sum_{i=1}^N (x_i-\xb)^2,\qquad
+s=\sqrt{s^2}.
+\]
+\begin{key}
+\textbf{Why $N-1$, not $N$?} We divide by $N-1$ throughout these notes, which is what software (\texttt{pandas}, R) does. The deviations are measured from $\xb$, which was computed from the same data, so they come out a bit too small; dividing by $N-1$ corrects for this. Dividing by $N$ gives a slightly smaller number, and the two agree for large $N$.
+\end{key}
+\textbf{Example.} $\sum_i (x_i-\xb)^2=1020.9$, so $s^2=1020.9/9=113.4$ and $s=10.65$.
+
+%------------------------------------------------------------
+\section{The histogram}
+Choose a bin of width $w$. Bin $k$ is the interval: 
+\[ \big[x_{\min} + (k-1)w, x_{\min}  + kw\big)
+\]
+
+Using our Ph.D. student example, let's set $w=5$. Then our bins are: 
+\[ [23,28), [28,33), [33, 38), [38, 43), [43, 48), [48,53), [53, 58), [58, 63]
+\]
+
+We count the points in each bin, or take the relative frequency. 
+
+Count: $n_1 = 5, n_2 = 4, n_3 = 0, n_4 = 0, n_5 = 0,n_6 = 0,n_7 = 0, n_8 = 1$\\
+Relative frequency: $n_k/N$
+
+
+Picture depends on $w$. 
+
+We could also choose the number of bins we want, $B$. Then $w = \frac{x_{\max} - x_{\min}}{B}$
+
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=7cm,
+    xlabel={$X$},
+    ylabel={Frequency},
+    xmin=20, xmax=65,
+    ymin=0, ymax=6,
+    xtick={23,28,...,63},
+    ytick={0,1,...,6},
+    ymajorgrids=true,
+    grid style={dashed, gray!30},
+]
+% bars drawn as a step plot so the tick labels sit on the bin edges
+\addplot[const plot, fill=blue!40, draw=black] coordinates {
+    (23,5) (28,4) (33,0) (38,0) (43,0) (48,0) (53,0) (58,1) (63,0)
+} \closedcycle;
+\end{axis}
+\end{tikzpicture}
+
+
+
+\section{The density plot}
+
+Think of it as a smoothed histogram; smoothness controlled by \textit{bandwidth} parameter that is analogous to the bin width $w$ for a histogram
+
+Place a small smooth curve on each data point (this is a kernel). Then we sum all the kernels together into one. We get a single smooth curve that shows the density of the data. 
+
+Small bandwidth = spiky plot; large bandwidth = overly smooth plot 
+
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=7cm,
+    xlabel={$X$},
+    ylabel={Density},
+    xmin=10, xmax=75,
+    ymin=0,
+    enlarge y limits={upper, value=0.1},
+    ymajorgrids=true,
+    grid style={dashed, gray!30},
+]
+
+% KDE: f(x) = 1/(n h sqrt(2 pi)) * sum_i exp(-0.5((x-x_i)/h)^2), n=10, h=2.3
+\addplot[blue!70!black, very thick, fill=blue!25, domain=10:75, samples=300, smooth] {
+    1/(10*2.3*2.50663) * (
+        exp(-0.5*((x-23)/2.3)^2) +
+        2*exp(-0.5*((x-25)/2.3)^2) +
+        exp(-0.5*((x-26)/2.3)^2) +
+        exp(-0.5*((x-27)/2.3)^2) +
+        2*exp(-0.5*((x-30)/2.3)^2) +
+        exp(-0.5*((x-31)/2.3)^2) +
+        exp(-0.5*((x-32)/2.3)^2) +
+        exp(-0.5*((x-60)/2.3)^2)
+    )
+} \closedcycle;
+
+% rug plot showing the raw observations
+\addplot[only marks, mark=|, mark size=3pt, black]
+    coordinates {(23,0) (25,0) (25,0) (26,0) (27,0) (30,0) (30,0) (31,0) (32,0) (60,0)};
+
+\end{axis}
+\end{tikzpicture}
+
+
+\section{Empirical cumulative density function (ECDF)} 
+
+Fix a point $x$ and ask: ``what fraction of the data is at or below $x$``? 
+\[
+\hat F_N(x)=\frac{\#\{i:\ x_i\le x\}}{N}=\frac1N\sum_{i=1}^N\ind\{x_i\le x\}.
+\]
+Fix $x$, ask: ``what fraction of the data is at or below $x$?'' (Convention: $\le$, so the jump happens \emph{at} the data point.)
+
+
+\begin{key}
+(i) Nondecreasing, between $0$ and $1$. \quad (ii) $\hat F_N(x)=0$ for $x<x_{(1)}$ and $=1$ for $x\ge x_{(N)}$.\\[2pt]
+(iii) A step function: it jumps up by $\dfrac{\#\text{ copies of that value}}{N}$ at each distinct data value, and is flat in between.\\[2pt]
+(iv) Fraction in an interval: $\hat F_N(b)-\hat F_N(a)=\dfrac{\#\{i:\,a<x_i\le b\}}{N}$.
+\end{key}
+
+\textbf{Example.}
+\[
+\hat F_N(25)=\frac{\#\{i:\ x_i\le x\}}{N}=\frac{3}{10}
+\]
+
+
+We can plot this: 
+
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=7cm,
+    xlabel={$x$},
+    ylabel={$\hat F_n(x)$},
+    xmin=15, xmax=70,
+    ymin=0, ymax=1.05,
+    ytick={0,0.2,...,1},
+    ymajorgrids=true,
+    grid style={dashed, gray!30},
+]
+
+% step function (right-continuous)
+\addplot[const plot, blue!70!black, very thick] coordinates {
+    (15,0) (23,0.1) (25,0.3) (26,0.4) (27,0.5)
+    (30,0.7) (31,0.8) (32,0.9) (60,1.0) (70,1.0)
+};
+
+% open circles: value just before each jump
+\addplot[only marks, mark=*, mark options={fill=white}, blue!70!black]
+    coordinates {(23,0) (25,0.1) (26,0.3) (27,0.4) (30,0.5) (31,0.7) (32,0.8) (60,0.9)};
+
+% filled dots: value at each jump
+\addplot[only marks, mark=*, blue!70!black]
+    coordinates {(23,0.1) (25,0.3) (26,0.4) (27,0.5) (30,0.7) (31,0.8) (32,0.9) (60,1.0)};
+
+\end{axis}
+\end{tikzpicture}
+
+\section{Quantiles and boxplots}
+Invert the ECDF. For $q\in(0,1]$ the $q$-quantile is the smallest $x$ with at least a fraction $q$ of the data at or below it:
+\[
+Q(q)=\min\{x:\ \hat F_N(x)\ge q\}=x_{(\lceil Nq\rceil)}.
+\]
+Picture: go up the vertical axis to height $q$, across to the curve, down to the $x$-axis. Percentile $=100q$. Median $=Q(0.5)$.
+
+\begin{key}
+\textbf{Quartiles by hand: median of halves.} Sort the data. $Q_2$ is the median. $Q_1$ is the median of the lower half and $Q_3$ is the median of the upper half; if $N$ is odd, leave the median out of both halves. We use this throughout because it is the easiest method without a computer. Software (NumPy, R) interpolates between observations instead and can differ slightly (for our ages it gives $Q_1=25.25$ and $Q_3=30.75$). The answers agree for large $N$.
+\end{key}
+
+Interquartile range (IQR): $Q_3 - Q_1$; contains the middle 50\% of the data
+
+\textbf{Example.} Sorted ages, split into halves: $[23, 25, 25, 26, 27]\ |\ [30, 30, 31, 32, 60]$. The median of the lower half is $Q_1=25$ and the median of the upper half is $Q_3=31$, so $\text{IQR} = 31-25 = 6$.
+
+``Outlier'' rule of thumb: $L = Q_1 - 1.5\,\text{IQR}$; $U = Q_3 + 1.5\,\text{IQR}$
+
+\textbf{Example.} $L = 25 - 1.5\cdot6 = 16$; $U = 31 + 1.5\cdot 6 = 40$
+
+We have one outlier in our data: $60>40$. 
+
+Boxplot: Plot that includes median, $Q_1$, $Q_3$, and whiskers out to the most extreme data points inside the fences $L$ and $U$ (here 23 and 32), and any outliers that fall outside $L$ and $U$. 
+
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=5cm,
+    xlabel={$X$},
+    xmin=15, xmax=65,
+    ymin=0.4, ymax=1.6,
+    ytick=\empty,
+    xmajorgrids=true,
+    grid style={dashed, gray!30},
+    boxplot/draw direction=x,
+]
+
+\addplot+[
+    boxplot prepared={
+        lower whisker=23,
+        lower quartile=25,
+        median=28.5,
+        upper quartile=31,
+        upper whisker=32,
+        box extend=0.5,
+    },
+    fill=blue!25, draw=blue!70!black, thick,
+] coordinates {};
+
+% outlier
+\addplot[only marks, mark=o, blue!70!black, thick] coordinates {(60,1)};
+
+\end{axis}
+\end{tikzpicture}
+
+\section{Outliers}
+
+Let's see how the summaries we've computed so far are affected by the outlier ($x = 60$)
+
+
+\begin{table}[ht]
+\centering
+\label{tab:summary}
+\begin{tabular}{lcc}
+\toprule
+Statistic & With outlier ($n=10$) & Without outlier ($n=9$) \\
+\midrule
+Mean   & 30.90  & 27.67 \\
+Median & 28.50  & 27.00 \\
+SD     & 10.65  & 3.16  \\
+IQR    & 6.00   & 5.50  \\
+\bottomrule
+\end{tabular}
+\end{table}
+{\small (SD divides by $N-1$; quartiles use the median-of-halves rule.)}
+
+
+Median and IQR are \textit{robust} to outliers
+
+Depending on our data and application, we may want to drop outliers, Winsorize (i.e., clip) them, or transform them using $\ln x$, $\sqrt{x}$, or some other transformation that ``squashes'' the long tail. 
+
+What we do depends on the setting: hurricanes (outlier wind speed) are something that we care about and don't want to drop. Ferrari in a dataset about used Hondas might be a mistake that we want to get rid of. 
+
+\section{Two variables}
+A second variable is $Y=[y_1,\dots,y_N]$, paired observation by observation with $X$.
+
+If $Y$ is categorical, we can calculate means and standard deviations within each group, and the plots we made earlier \textit{by group}. 
+
+\textbf{Example. } We observe the gender of each of the Ph.D. students: 
+$Y=[F, M, M, M, F, F, M, M, M, M]$
+
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=6cm,
+    xlabel={$X$},
+    xmin=15, xmax=65,
+    ymin=0.4, ymax=2.6,
+    ytick={1,2},
+    yticklabels={F, M},
+    xmajorgrids=true,
+    grid style={dashed, gray!30},
+    boxplot/draw direction=x,
+]
+
+% Female
+\addplot+[
+    boxplot prepared={
+        draw position=1,
+        lower whisker=23, lower quartile=23, median=27,
+        upper quartile=30, upper whisker=30,
+        box extend=0.5,
+    },
+    fill=red!25, draw=red!70!black, thick,
+] coordinates {};
+
+% Male
+\addplot+[
+    boxplot prepared={
+        draw position=2,
+        lower whisker=25, lower quartile=25, median=30,
+        upper quartile=32, upper whisker=32,
+        box extend=0.5,
+    },
+    fill=blue!25, draw=blue!70!black, thick,
+] coordinates {};
+
+% Male outlier
+\addplot[only marks, mark=o, blue!70!black, thick] coordinates {(60,2)};
+
+\end{axis}
+\end{tikzpicture}
+
+
+If $Y$ is continuous, we can calculate correlation and covariance. 
+\textbf{Covariance.}
+\[
+c_{XY}=\frac1{N-1}\sum_{i=1}^N(x_i-\xb)(y_i-\yb)=\frac1{N-1}\Big(\sum_{i=1}^N x_iy_i-N\,\xb\,\yb\Big),\qquad c_{XX}=s_X^2 .
+\]
+Positive when $x_i$ and $y_i$ tend to be above (below) their means together. 
+
+\textbf{Correlation.}
+\[
+r_{XY}=\frac{c_{XY}}{s_Xs_Y}\in[-1,1].
+\]
+
+Farther away from 0: more strong linear relationship between $X$ and $Y$. Closer to -1: variables move in opposite directions. Closer to 1: variables move in same direction. 
+
+\textbf{Example. } We observe the number of roommates of each of the Ph.D. students
+$Y=[3, 4, 0, 1, 1, 2, 0, 1, 2, 1]$
+
+\[\bar{x} = \frac{23+ 25+ 25+ 26+ 27+ 30+ 30+ 31+ 32+ 60}{10} = 30.9\]
+
+\[\bar{y} = \frac{3+ 4+ 0+ 1+ 1+ 2+ 0+ 1+ 2+ 1}{10} = 1.5\]
+\begin{align*}
+    s_X^2 &= \frac{1}{9}\Big[(23-30.9)^2 + (25-30.9)^2 + \dots + (60-30.9)^2\Big]\\
+    &=113.4\\
+     s_Y^2 &= \frac{1}{9}\Big[(3-1.5)^2 + (4-1.5)^2 + \dots + (1-1.5)^2\Big]\\
+    &= 1.61
+\end{align*}
+
+\begin{align*}
+    c_{XY} &= \frac{1}{N-1}\Big(\sum_{i=1}^Nx_iy_i - N\bar{x}\bar{y}\Big)\\
+    &= \frac{1}{9}\Big(23\cdot3 + 25\cdot 4 + 25\cdot 0 + \dots + 60\cdot 1 - 10\cdot 30.9\cdot1.5\Big)\\
+    &= \frac{437 - 463.5}{9} = -2.94
+\end{align*}
+
+\begin{align*}
+    r_{XY} &= \frac{c_{XY}}{s_Xs_Y} = \frac{-2.94}{\sqrt{113.4}\sqrt{1.61}} = -0.22
+\end{align*}
+
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=7cm,
+    xlabel={$X$},
+    ylabel={$Y$},
+    xmin=20, xmax=65,
+    ymin=-0.5, ymax=4.5,
+    ytick={0,1,...,4},
+    grid=both,
+    grid style={dashed, gray!30},
+]
+\addplot[only marks, mark=*, mark size=2.5pt, blue!70!black] coordinates {
+    (23,3) (25,4) (25,0) (26,1) (27,1)
+    (30,2) (30,0) (31,1) (32,2) (60,1)
+};
+\end{axis}
+\end{tikzpicture}
+
+\end{document}
