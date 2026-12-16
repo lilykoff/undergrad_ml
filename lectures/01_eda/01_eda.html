@@ -1057,11 +1057,18 @@ margin-right: 0; }
 
 <section id="title-slide" class="quarto-title-block center">
   <h1 class="title">Exploratory Data Analysis and Visualization</h1>
-  <p class="subtitle">Foundations of Machine Learning</p>
 
 <div class="quarto-title-authors">
 </div>
 
+</section>
+<section class="slide level2">
+
+<style>
+.reveal { font-size: 30px; } 
+.reveal h2 { font-size: 1.4em; }
+.reveal .callout, .reveal .callout-body { font-size: 0.9em; }
+</style>
 </section>
 <section id="data-visualization-is-powerful" class="slide level2">
 <h2>Data visualization is powerful</h2>
@@ -1383,7 +1390,7 @@ Name: price, dtype: float64</code></pre>
 <span id="cb28-3"><a href aria-hidden="true" tabindex="-1"></a>sns.histplot(x<span class="op">=</span>x, binwidth<span class="op">=</span><span class="dv">100</span>, binrange<span class="op">=</span>(<span class="op">-</span><span class="dv">50</span>, <span class="dv">1050</span>), color<span class="op">=</span><span class="st">&quot;0.35&quot;</span>, edgecolor<span class="op">=</span><span class="st">&quot;black&quot;</span>)</span>
 <span id="cb28-4"><a href aria-hidden="true" tabindex="-1"></a>plt.xticks(<span class="bu">range</span>(<span class="dv">0</span>, <span class="dv">1001</span>, <span class="dv">100</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>([&lt;matplotlib.axis.XTick object at 0x17af0ee90&gt;, &lt;matplotlib.axis.XTick object at 0x17af460d0&gt;, &lt;matplotlib.axis.XTick object at 0x17af46850&gt;, &lt;matplotlib.axis.XTick object at 0x17af46fd0&gt;, &lt;matplotlib.axis.XTick object at 0x17af47750&gt;, &lt;matplotlib.axis.XTick object at 0x17af47ed0&gt;, &lt;matplotlib.axis.XTick object at 0x17b000690&gt;, &lt;matplotlib.axis.XTick object at 0x17b000e10&gt;, &lt;matplotlib.axis.XTick object at 0x17af451d0&gt;, &lt;matplotlib.axis.XTick object at 0x17b021f90&gt;, &lt;matplotlib.axis.XTick object at 0x17b022710&gt;], [Text(0, 0, &#39;0&#39;), Text(100, 0, &#39;100&#39;), Text(200, 0, &#39;200&#39;), Text(300, 0, &#39;300&#39;), Text(400, 0, &#39;400&#39;), Text(500, 0, &#39;500&#39;), Text(600, 0, &#39;600&#39;), Text(700, 0, &#39;700&#39;), Text(800, 0, &#39;800&#39;), Text(900, 0, &#39;900&#39;), Text(1000, 0, &#39;1000&#39;)])</code></pre>
+<pre><code>([&lt;matplotlib.axis.XTick object at 0x17eafae90&gt;, &lt;matplotlib.axis.XTick object at 0x17eb360d0&gt;, &lt;matplotlib.axis.XTick object at 0x17eb36850&gt;, &lt;matplotlib.axis.XTick object at 0x17eb36fd0&gt;, &lt;matplotlib.axis.XTick object at 0x17eb37750&gt;, &lt;matplotlib.axis.XTick object at 0x17eb37ed0&gt;, &lt;matplotlib.axis.XTick object at 0x17eb70690&gt;, &lt;matplotlib.axis.XTick object at 0x17eb70e10&gt;, &lt;matplotlib.axis.XTick object at 0x17eb351d0&gt;, &lt;matplotlib.axis.XTick object at 0x17eb8df90&gt;, &lt;matplotlib.axis.XTick object at 0x17eb8e710&gt;], [Text(0, 0, &#39;0&#39;), Text(100, 0, &#39;100&#39;), Text(200, 0, &#39;200&#39;), Text(300, 0, &#39;300&#39;), Text(400, 0, &#39;400&#39;), Text(500, 0, &#39;500&#39;), Text(600, 0, &#39;600&#39;), Text(700, 0, &#39;700&#39;), Text(800, 0, &#39;800&#39;), Text(900, 0, &#39;900&#39;), Text(1000, 0, &#39;1000&#39;)])</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href aria-hidden="true" tabindex="-1"></a>plt.xlim(<span class="op">-</span><span class="dv">50</span>, <span class="dv">1050</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -1643,7 +1650,7 @@ Name: price, dtype: float64</code></pre>
 <span id="cb38-5"><a href aria-hidden="true" tabindex="-1"></a>sns.kdeplot(x<span class="op">=</span>x, bw_method<span class="op">=</span>bw <span class="op">/</span> x.std(), fill<span class="op">=</span><span class="va">True</span>, color<span class="op">=</span><span class="st">&quot;grey&quot;</span>, cut<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb38-6"><a href aria-hidden="true" tabindex="-1"></a>plt.xticks(<span class="bu">range</span>(<span class="dv">0</span>, <span class="dv">1001</span>, <span class="dv">100</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>([&lt;matplotlib.axis.XTick object at 0x17bde2850&gt;, &lt;matplotlib.axis.XTick object at 0x17be20b90&gt;, &lt;matplotlib.axis.XTick object at 0x17be21310&gt;, &lt;matplotlib.axis.XTick object at 0x17be21a90&gt;, &lt;matplotlib.axis.XTick object at 0x17be22210&gt;, &lt;matplotlib.axis.XTick object at 0x17be22990&gt;, &lt;matplotlib.axis.XTick object at 0x17be23110&gt;, &lt;matplotlib.axis.XTick object at 0x17be23890&gt;, &lt;matplotlib.axis.XTick object at 0x17be534d0&gt;, &lt;matplotlib.axis.XTick object at 0x17be53c50&gt;, &lt;matplotlib.axis.XTick object at 0x17be6c410&gt;], [Text(0, 0, &#39;0&#39;), Text(100, 0, &#39;100&#39;), Text(200, 0, &#39;200&#39;), Text(300, 0, &#39;300&#39;), Text(400, 0, &#39;400&#39;), Text(500, 0, &#39;500&#39;), Text(600, 0, &#39;600&#39;), Text(700, 0, &#39;700&#39;), Text(800, 0, &#39;800&#39;), Text(900, 0, &#39;900&#39;), Text(1000, 0, &#39;1000&#39;)])</code></pre>
+<pre><code>([&lt;matplotlib.axis.XTick object at 0x17f94e850&gt;, &lt;matplotlib.axis.XTick object at 0x17f98cb90&gt;, &lt;matplotlib.axis.XTick object at 0x17f98d310&gt;, &lt;matplotlib.axis.XTick object at 0x17f98da90&gt;, &lt;matplotlib.axis.XTick object at 0x17f98e210&gt;, &lt;matplotlib.axis.XTick object at 0x17f98e990&gt;, &lt;matplotlib.axis.XTick object at 0x17f98f110&gt;, &lt;matplotlib.axis.XTick object at 0x17f98f890&gt;, &lt;matplotlib.axis.XTick object at 0x17f9bf4d0&gt;, &lt;matplotlib.axis.XTick object at 0x17f9bfc50&gt;, &lt;matplotlib.axis.XTick object at 0x17f9d8410&gt;], [Text(0, 0, &#39;0&#39;), Text(100, 0, &#39;100&#39;), Text(200, 0, &#39;200&#39;), Text(300, 0, &#39;300&#39;), Text(400, 0, &#39;400&#39;), Text(500, 0, &#39;500&#39;), Text(600, 0, &#39;600&#39;), Text(700, 0, &#39;700&#39;), Text(800, 0, &#39;800&#39;), Text(900, 0, &#39;900&#39;), Text(1000, 0, &#39;1000&#39;)])</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">

@@ -13,6 +13,14 @@ execute:
   warning: false
 ---
 
+```{=html}
+<style>
+.reveal { font-size: 30px; }                 /* default is 40px: smaller text so more fits */
+.reveal h2 { font-size: 1.4em; }
+.reveal .callout, .reveal .callout-body { font-size: 0.9em; }
+</style>
+```
+
 ```{r}
 #| label: setup
 #| include: false

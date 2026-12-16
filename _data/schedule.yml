@@ -34,7 +34,7 @@
   solutions: ""
   sessions: 
     - {date: "Mon Feb 1", topic: "Conditional Probability",  notes: [{label: "Board notes", path: "board_notes/Conditional_Probability.pdf"}]}
-    - {date: "Wed Feb 3", topic: "Confusion Matrices with pd.crosstab", lecture: 02_conditional_probability}
+    - {date: "Wed Feb 3", topic: "Conditional Probability in Python and R", lecture: 02_conditional_probability}
     - {date: "Fri Feb 5", topic: "Differential Diagnosis: Which symptoms predict which disease", type: lab, lab: 02_conditional_probability_lab}
 
 - unit: Regression
