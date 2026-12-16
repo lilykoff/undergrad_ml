@@ -1,6 +1,10 @@
 ---
 title: "Exploratory Data Visualization Lab"
-format: html
+format: 
+  html:
+    embed-resources: true
+  
+  
 editor: source
 execute:
   echo: true
