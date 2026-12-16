@@ -1,0 +1,61 @@
+---
+title: "Conditional Probability Lab"
+format: 
+  html:
+    embed-resources: true
+editor: source
+execute:
+  echo: true
+  cache: true
+  warning: false
+
+---
+
+```{r setup}
+#| include: false 
+library(dplyr)
+library(tidyverse)
+```
+
+### Overarching Question
+
+On Wednesday, we looked at the relationship between several variables, including smoking and marital status, and self-reported health in the NHANES 2017-2018 dataset. We saw that conditioning on smoking and marital status resulted in probabilities between $0.20$ and $0.37$ for being in poor or fair health. 
+
+The overarching goal of this class is to (1) explore other variables that may predict poor health, and (2) explore a new outcome variable to try to ``predict'' from the other data. 
+
+Working in small groups, pick three variables from the data that you are interested in, and explore the conditional, marginal, and joint probabilities. Find one interesting thing to report to the class. 
+
+Then pick one outcome variable, make a bar chart of its distribution given different groups, and decide: does the most probable outcome change from group to group? 
+
+#### Questions 
+
+
+1. For two variables (call them $A$ and $B$) besides marital status and smoking, compute the following conditional probabilities: 
+  $P(\text{poor or fair health} \mid A)$, $P(\text{poor or fair health} \mid B)$, $P(\text{poor or fair health} \mid A \cap B)$
+  
+2. Which variable results in the biggest change from the marginal probability, $P(\text{poor or fair health}$?
+
+3. Visualize the probabilities with a table or graph 
+
+4. Pick a new outcome variable and two or three new predictors (call them $C$ and $D$). Compute the marginal probability of the outcome and the conditional probabilities, 
+$P(\text{new outcome} \mid C)$, $P(\text{new outcome} \mid D)$, $P(\text{new outcome} \mid C \cap D)$
+
+5. Write up a paragraph about your findings, with a table or graph to summarize the results.
+
+::: {.callout-note}
+Please consult the NHANES documentation, found [here](https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017) for information about how questions were coded. Failing to consult the documentation can lead to incorrect interpretations of variables. 
+
+:::
+
+### Read in data 
+
+```{r}
+df = read_csv(here::here("data", "nhanes_data_17_18.csv"))
+df = df |> 
+  janitor::clean_names() |> 
+  mutate(general_health = 
+           case_when(general_health_condition %in% c("Good", "Very good", "Excellent") ~ "good_better",
+                     general_health_condition %in% c("Fair or", "Poor?") ~ "fair_poor"))
+
+```
+

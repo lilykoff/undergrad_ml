@@ -1,9 +1,9 @@
 ---
 title: "Data Wrangling"
-subtitle: "`! git clone https://github.com/ds4e/wrangling`"
 format:
   revealjs:
     slide-level: 2
+    embed-resources: true 
     code-line-numbers: false
     scrollable: true      # slides taller than the screen scroll instead of clipping
     code-overflow: scroll # long code lines scroll sideways instead of wrapping

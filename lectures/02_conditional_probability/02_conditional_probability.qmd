@@ -1,0 +1,547 @@
+---
+title: "Conditional Probability"
+format:
+  revealjs:
+    slide-level: 2
+    embed-resources: true
+    code-line-numbers: false
+    scrollable: true      # slides taller than the screen scroll instead of clipping
+    code-overflow: scroll # long code lines scroll sideways instead of wrapping
+engine: knitr
+execute:
+  echo: true
+  warning: false
+  fig-width: 8
+  fig-height: 3.6
+---
+
+```{=html}
+<style>
+.reveal { font-size: 30px; }                 /* default is 40px: smaller text so more fits */
+.reveal h2 { font-size: 1.4em; }
+.reveal .callout, .reveal .callout-body { font-size: 0.9em; }
+</style>
+```
+
+```{r}
+#| label: setup
+#| include: false
+# Python chunks run through reticulate under the knitr engine.
+# Run this document from inside lectures/02_conditional_probability/ so ../../data/ resolves.
+library(reticulate)
+# Declare the Python packages we need. This must run BEFORE any Python code
+# starts in the R session.
+py_require(c("pandas", "numpy", "matplotlib"))
+library(readr)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(geomtextpath)
+```
+
+## Conditional Probability Review
+
+::: {.incremental}
+- **Conditional probability:** $\Pr(A \mid B) = \dfrac{\Pr(A \cap B)}{\Pr(B)}$. Restrict to the people with $B$, then take the share that also have $A$
+- **Order matters:** $\Pr(A \mid B) \neq \Pr(B \mid A)$ in general. Bayes' Rule connects them: $\Pr(A \mid B) = \dfrac{\Pr(B \mid A)\Pr(A)}{\Pr(B)}$
+- **Predictions are distributions:** the prediction for a person is the conditional distribution of the outcome given what we know about them
+- Today: compute marginal, joint and conditional probabilities from data, in R and Python
+:::
+
+## Data
+
+::: {.incremental}
+- NHANES 2017-18: a national health survey, one row per person
+- We look at adults (the marital status question is only asked at ages 20 and older) and three variables, each made binary:
+    - `general_health`: `good_better` (good, very good, excellent) or `fair_poor` (fair or poor)
+    - `marital_status`: `married` or `not_married`
+    - `smoke`: `smoker` (smokes every day or some days) or `nonsmoker` (does not smoke now, including people who have never smoked)
+- These are proportions **in the sample**. NHANES oversamples some groups, so they are not exactly US population proportions
+:::
+
+## Data Cleaning 
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: r-clean
+df = read_csv(here::here("data", "nhanes_data_17_18.csv"))
+df = df |> 
+  janitor::clean_names()
+df_small =
+  df |> 
+  select(general_health_condition, gender, marital_status, 
+         smoke_now = do_you_now_smoke_cigarettes,
+         smoked_100 = starts_with("smoked_at_least")) 
+
+unique(df_small$gender)
+unique(df_small$general_health_condition)
+unique(df_small$marital_status)
+unique(df_small$smoke_now)
+unique(df_small$smoked_100)
+
+## let's make binary dataset
+## Note: the "do you now smoke" question is only asked of people who have smoked
+## at least 100 cigarettes in their life, so people with smoked_100 == 0 are nonsmokers too
+df_bin = 
+  df_small |> 
+  mutate(general_health = 
+           case_when(general_health_condition %in% c("Good", "Very good", "Excellent") ~ "good_better",
+                     general_health_condition %in% c("Fair or", "Poor?") ~ "fair_poor"),
+         marital_status = if_else(marital_status == "Married", "married", "not_married"),
+         smoke = case_when(smoke_now %in% c("Every day", "Some days") ~ "smoker",
+                           smoke_now == "Not at all" | smoked_100 == 0 ~ "nonsmoker")) |> 
+  select(general_health, marital_status, smoke) |> 
+  drop_na()   # drop only after selecting: smoke_now is blank for people who never smoked
+
+nrow(df_bin)
+```
+
+### Python
+
+```{python}
+#| label: py-clean
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("../../data/nhanes_data_17_18.csv", low_memory=False)
+df_small = df[["GeneralHealthCondition", "Gender", "MaritalStatus",
+               "DoYouNowSmokeCigarettes", "SmokedAtLeast100CigarettesInLife"]].rename(
+    columns={"GeneralHealthCondition": "general_health_condition", "Gender": "gender",
+             "MaritalStatus": "marital_status", "DoYouNowSmokeCigarettes": "smoke_now",
+             "SmokedAtLeast100CigarettesInLife": "smoked_100"})
+
+for col in df_small.columns:
+    print(col, df_small[col].unique())
+
+## let's make binary dataset
+## Note: the "do you now smoke" question is only asked of people who have smoked
+## at least 100 cigarettes in their life, so people with smoked_100 == 0 are nonsmokers too
+smoke = pd.Series(np.nan, index=df_small.index, dtype="object")
+smoke[(df_small["smoke_now"] == "Not at all") | (df_small["smoked_100"] == 0)] = "nonsmoker"
+smoke[df_small["smoke_now"].isin(["Every day", "Some days"])] = "smoker"
+
+df_bin = pd.DataFrame({
+    "general_health": df_small["general_health_condition"].map(
+        {"Good": "good_better", "Very good": "good_better", "Excellent": "good_better",
+         "Fair or": "fair_poor", "Poor?": "fair_poor"}),
+    "marital_status": df_small["marital_status"].map(
+        lambda x: np.nan if pd.isna(x) else ("married" if x == "Married" else "not_married")),
+    "smoke": smoke
+}).dropna()
+
+len(df_bin)
+```
+
+:::
+
+## Data Summarization 
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: r-summary
+df_bin |> 
+  count(general_health)
+
+df_bin |> 
+  count(marital_status)
+
+df_bin |> 
+  count(smoke)
+```
+
+### Python
+
+```{python}
+#| label: py-summary
+print(df_bin["general_health"].value_counts())
+print(df_bin["marital_status"].value_counts())
+print(df_bin["smoke"].value_counts())
+```
+
+:::
+
+## Marginal Probabilities 
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: r-marginal
+df_bin |> 
+  count(general_health) |> 
+  mutate(marginal_prob = n / sum(n))
+
+df_bin |> 
+  count(marital_status) |> 
+  mutate(marginal_prob = n / sum(n))
+
+df_bin |> 
+  count(smoke) |> 
+  mutate(marginal_prob = n / sum(n))
+```
+
+### Python
+
+```{python}
+#| label: py-marginal
+print(df_bin["general_health"].value_counts(normalize=True))
+print(df_bin["marital_status"].value_counts(normalize=True))
+print(df_bin["smoke"].value_counts(normalize=True))
+```
+
+:::
+
+## Joint Probabilities 
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: r-joint
+df_bin |> 
+  count(general_health, marital_status)  |> 
+  mutate(joint_prob = n / sum(n))
+
+## OR: 
+
+with(df_bin, table(general_health, marital_status))
+with(df_bin, table(general_health, marital_status)) / nrow(df_bin)
+
+
+df_bin |> 
+  count(general_health, smoke)  |> 
+  mutate(joint_prob = n / sum(n))
+
+with(df_bin, table(general_health, smoke)) / nrow(df_bin)
+
+
+
+df_bin |> 
+  count(smoke, marital_status)  |> 
+  mutate(joint_prob = n / sum(n))
+
+with(df_bin, table(smoke, marital_status)) / nrow(df_bin)
+```
+
+### Python
+
+```{python}
+#| label: py-joint
+print(df_bin.groupby(["general_health", "marital_status"]).size().reset_index(name="n").assign(joint_prob=lambda d: d["n"] / d["n"].sum()))
+
+## OR: 
+
+print(pd.crosstab(df_bin["general_health"], df_bin["marital_status"]))
+print(pd.crosstab(df_bin["general_health"], df_bin["marital_status"]) / len(df_bin))
+
+
+print(pd.crosstab(df_bin["general_health"], df_bin["smoke"], normalize="all"))
+
+print(pd.crosstab(df_bin["smoke"], df_bin["marital_status"], normalize="all"))
+```
+
+:::
+
+## Question 1: Smoking and Marital Status
+
+What is the probability of smoking, conditional on being unmarried? How does this compare to the marginal probability of smoking?
+
+::: {.incremental}
+- Hint: make the 2x2 table, then restrict your focus to just the `not_married` column
+- Try it yourself before the next slide
+:::
+
+## Question 1: Code
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: r-cond1
+t = with(df_bin, table(smoke, marital_status)); t
+
+# not married = column 2 
+sums = colSums(t); sums
+
+cond_prob = t[,2] / sums[2]; cond_prob[2]
+```
+
+### Python
+
+```{python}
+#| label: py-cond1
+t = pd.crosstab(df_bin["smoke"], df_bin["marital_status"]); print(t)
+
+# not married = column 2 
+sums = t.sum(axis=0); print(sums)
+
+cond_prob = t["not_married"] / sums["not_married"]; print(cond_prob["smoker"])
+
+# OR: normalize each column to sum to 1
+print(pd.crosstab(df_bin["smoke"], df_bin["marital_status"], normalize="columns"))
+```
+
+:::
+
+## Question 1: Answer
+
+::: {.incremental}
+- $\Pr(\text{smoker} \mid \text{unmarried}) = 0.24$
+- The unconditional (marginal) probability of smoking is `r round((sum(df_bin$smoke == "smoker") / nrow(df_bin)), 2)`
+- So knowing that someone is unmarried **increases** the probability that they are a smoker
+:::
+
+## Question 2: Smoking and Health
+
+What is the probability of fair or poor general health, conditional on smoking?
+
+::: {.incremental}
+- Hint: make the 2x2 table, then restrict your focus to just the `smoker` column
+- Careful: this time the outcome (health) is in the rows
+:::
+
+## Question 2: Code
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: r-cond2
+t = with(df_bin, table(general_health, smoke)); t
+# smoking is column 2
+sums = colSums(t); sums
+
+cond_prob2 = t[,2] / sums[2]; cond_prob2[1]
+
+```
+
+### Python
+
+```{python}
+#| label: py-cond2
+t = pd.crosstab(df_bin["general_health"], df_bin["smoke"]); print(t)
+# smoking is column 2
+sums = t.sum(axis=0); print(sums)
+
+cond_prob2 = t["smoker"] / sums["smoker"]; print(cond_prob2["fair_poor"])
+```
+
+:::
+
+## Question 2: Answer
+
+::: {.incremental}
+- $\Pr(\text{fair or poor health} \mid \text{smoker}) = 0.35$
+- The unconditional (marginal) probability of fair or poor health is `r round(mean(df_bin$general_health == "fair_poor"), 2)`
+- So knowing that someone is a smoker **increases** the probability that they are in fair or poor health
+:::
+
+## Question 3: Three Variables at Once
+
+Calculate $\Pr(\text{fair or poor health} \mid \text{married, smoker})$ and $\Pr(\text{fair or poor health} \mid \text{married, nonsmoker})$. How do they compare? 
+
+::: {.incremental}
+- Hint: split the data by smoking status first, then make a table of health by marital status in each group
+:::
+
+## Question 3: Code
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: r-three
+df_smoke = df_bin |> filter(smoke == "smoker")
+df_nonsmoke = df_bin |> filter(smoke != "smoker")
+
+# smoker 
+t = table(df_smoke$general_health, df_smoke$marital_status); t
+sums = colSums(t)
+cp_temp = t[,1] / sums[1]; cp_temp[1]
+             
+
+t = table(df_nonsmoke$general_health, df_nonsmoke$marital_status); t
+sums = colSums(t)
+t[,1] / sums[1]
+cp_temp2 = t[,1] / sums[1]; cp_temp2[1]
+
+```
+
+### Python
+
+```{python}
+#| label: py-three
+df_smoke = df_bin[df_bin["smoke"] == "smoker"]
+df_nonsmoke = df_bin[df_bin["smoke"] != "smoker"]
+
+# smoker 
+t = pd.crosstab(df_smoke["general_health"], df_smoke["marital_status"]); print(t)
+cp_temp = t["married"] / t["married"].sum(); print(cp_temp["fair_poor"])
+
+
+t = pd.crosstab(df_nonsmoke["general_health"], df_nonsmoke["marital_status"]); print(t)
+cp_temp2 = t["married"] / t["married"].sum(); print(cp_temp2["fair_poor"])
+
+# OR: all four groups at once
+print(df_bin.groupby(["smoke", "marital_status"])["general_health"].value_counts(normalize=True))
+```
+
+:::
+
+## Question 3: Answer
+
+::: {.incremental}
+- $\Pr(\text{fair or poor health} \mid \text{married, smoker}) = 0.31$
+- $\Pr(\text{fair or poor health} \mid \text{married, nonsmoker}) = 0.20$
+- Among married people, smokers are about 1.5 times as likely to be in fair or poor health. Smoking carries information about health even after we fix marital status
+:::
+
+## Conditional Distributions
+
+::: {.incremental}
+- Each column of a conditional probability table is a **distribution**: the probabilities of `fair_poor` and `good_better` sum to 1
+- A prediction is the whole distribution
+- What happens to it as we learn more about a person? Next slide: the distribution of health for nine different amounts of information
+:::
+
+## Conditional Distributions: Plot
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: r-dist
+#| fig-height: 4.2
+groups = c("nothing known", "married", "not married", "smoker", "nonsmoker", "married, nonsmoker", "married, smoker", "unmarried, smoker", "unmarried, nonsmoker")
+
+dist = bind_rows(
+  df_bin |> mutate(info = "nothing known"),
+  df_bin |> filter(marital_status == "married") |> mutate(info = "married"),
+  df_bin |> filter(marital_status == "not_married") |> mutate(info = "not married"),
+  df_bin |> filter(smoke == "nonsmoker") |> mutate(info = "nonsmoker"),
+  df_bin |> filter(smoke == "smoker") |> mutate(info = "smoker"),
+  df_bin |> filter(marital_status == "married", smoke == "nonsmoker") |> mutate(info = "married, nonsmoker"),
+  df_bin |> filter(marital_status == "married", smoke == "smoker") |> mutate(info = "married, smoker"),
+  df_bin |> filter(marital_status == "not_married", smoke == "smoker") |> mutate(info = "unmarried, smoker"),
+  df_bin |> filter(marital_status == "not_married", smoke == "nonsmoker") |> mutate(info = "unmarried, nonsmoker")) |> 
+  count(info, general_health) |> 
+  group_by(info) |> 
+  mutate(prob = n / sum(n)) |> 
+  ungroup() |> 
+  mutate(info = factor(info, levels = groups))
+
+ggplot(dist, aes(x = general_health, y = prob, fill = general_health)) +
+  geom_col() +
+  geom_text(aes(label = round(prob, 2)), vjust = -0.4) +
+  scale_fill_manual(values = c(fair_poor = "#257DE0", good_better = "#F47230")) +
+  facet_wrap(~ info, nrow = 2) +
+  ylim(0, 1) +
+  labs(x = NULL, y = "probability") +
+  theme_light() +
+  theme(legend.position = "none") 
+  # theme(axis.text.x = element_text(angle = 45))
+```
+
+### Python
+
+```{python}
+#| label: py-dist
+#| fig-height: 4.2
+m, nm = df_bin["marital_status"] == "married", df_bin["marital_status"] == "not_married"
+s, ns = df_bin["smoke"] == "smoker", df_bin["smoke"] == "nonsmoker"
+groups = {
+    "nothing known": df_bin,
+    "married": df_bin[m],
+    "not married": df_bin[nm],
+    "smoker": df_bin[s],
+    "nonsmoker": df_bin[ns],
+    "married, nonsmoker": df_bin[m & ns],
+    "married, smoker": df_bin[m & s],
+    "unmarried, smoker": df_bin[nm & s],
+    "unmarried, nonsmoker": df_bin[nm & ns],
+}
+
+fig, axes = plt.subplots(2, 5, figsize=(11, 4.2), sharey=True)
+for ax, (name, d) in zip(axes.flat, groups.items()):
+    p = d["general_health"].value_counts(normalize=True).reindex(["fair_poor", "good_better"])
+    ax.bar(p.index, p.values, color=["#257DE0", "#F47230"])
+    for i, v in enumerate(p.values):
+        ax.text(i, v + 0.02, f"{round(v, 2):g}", ha="center")   # same labels as R: round(prob, 2)
+    ax.set_title(name, fontsize=9)
+    ax.set_ylim(0, 1)
+for ax in axes.flat[len(groups):]:
+    ax.axis("off")                      # 9 groups in a 2 x 5 grid: hide the unused panel
+for ax in axes[:, 0]:
+    ax.set_ylabel("probability")
+plt.tight_layout()
+plt.show()
+```
+
+:::
+
+::: {.callout-tip title="What do you notice?"}
+Which information moves the probability of `fair_poor` the most? Does the most probable outcome ever change?
+:::
+
+## From a Distribution to a Prediction
+
+::: {.incremental}
+- To report a single value, we **summarize** the distribution, for example by the most probable outcome
+- Next: the probability of `fair_poor` for each group, and the single-value prediction (`fair_poor` if the probability is above 0.5)
+:::
+
+## Prediction by Group
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: r-predict
+df_bin |> 
+  group_by(smoke, marital_status) |> 
+  summarize(n = n(), 
+            prob_fair_poor = mean(general_health == "fair_poor"), 
+            .groups = "drop") |> 
+  mutate(prediction = if_else(prob_fair_poor > 0.5, "fair_poor", "good_better"))
+```
+
+### Python
+
+```{python}
+#| label: py-predict
+pred = (df_bin.assign(fair_poor = df_bin["general_health"] == "fair_poor")
+              .groupby(["smoke", "marital_status"])["fair_poor"]
+              .agg(n="size", prob_fair_poor="mean")
+              .reset_index())
+pred["prediction"] = np.where(pred["prob_fair_poor"] > 0.5, "fair_poor", "good_better")
+print(pred)
+```
+
+:::
+
+## What Did We Lose?
+
+::: {.incremental}
+- The probability of `fair_poor` ranges from about $0.20$ to $0.37$ across the groups, but the single-value prediction is `good_better` for **every** group
+- The single value throws away the information that learning about smoking and marriage changed the probabilities
+- Discussion: if a clinic wanted to offer a wellness program to people at higher risk, would it use the label or the probability? Where would you set the cutoff, and what does that depend on?
+- Notice the group sizes in the `n` column. Each extra variable we condition on splits the data into smaller groups, so the estimates get noisier
+:::
+
+## Activity
+
+Add another variable from the dataset and regenerate the bar plots of the conditional probabilities for `good_better` and `fair_poor`. Describe how the conditional probabilities changed with this addition. 

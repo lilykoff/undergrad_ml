@@ -1,0 +1,248 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{statistics}
+
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{graphicx}
+
+\definecolor{flu}{HTML}{257DE0}
+\definecolor{noflu}{HTML}{F47230}
+\definecolor{ink}{HTML}{191919}
+\definecolor{ink2}{HTML}{666666}
+
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+\newtcolorbox{key}{colback=black!4,colframe=black!55,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\xb}{\bar{x}}
+\newcommand{\yb}{\bar{y}}
+\newcommand{\IQR}{\mathrm{IQR}}
+
+\newcommand{\flubarwidth}{7.6cm}
+% bar chart of a two-outcome distribution: title, flu value, no-flu value, flu label, no-flu label, x labels, y label
+\newcommand{\flubars}[8]{%
+  \begin{tikzpicture}
+  \begin{axis}[
+    ybar, /pgf/bar width=34pt, /pgf/bar shift=0pt, width=\flubarwidth, height=6cm,
+    ymin=0, ymax=1.12, ytick={0,.25,.5,.75,1},
+    yticklabel style={font=\small\color{ink2}, /pgf/number format/.cd, fixed, fixed zerofill, precision=2},
+    ylabel={#8}, ylabel style={font=\small\color{ink}},
+      symbolic x coords={Flu,{No flu}}, xtick={Flu,{No flu}}, enlarge x limits=0.4,
+      xticklabels={{#6},{#7}},
+        xticklabel style={font=\footnotesize\color{ink}, align=center},
+        title={\textbf{#1}}, title style={font=\small\color{ink}, align=center},
+          axis line style={ink2}, tick style={ink2},
+          ymajorgrids, major grid style={draw=black!10},
+          nodes near coords, point meta=explicit symbolic,
+          every node near coord/.append style={font=\small\color{ink}}]
+  \addplot[fill=flu, draw=none] coordinates {(Flu,#2) [#4]};
+                                              \addplot[fill=noflu, draw=none] coordinates {({No flu},#3) [#5]};
+                                                                                            \end{axis}
+                                                                                            \end{tikzpicture}}
+                                              
+                                              \title{\vspace{-1.5em}Conditional Probability\\[-2pt]\large Board Notes}
+                                              \author{Foundations of Machine Learning}
+                                              \date{}
+                                              
+                                              \begin{document}
+                                              \maketitle
+                                              \vspace{-2.5em}
+                                              
+                                              \section{Setup}
+                                              
+                                              \begin{itemize}
+                                              \item \textbf{Conditional probability} of event $A$ given $B$, $\Pr(A|B)$, is the probability that $A$ occurs, given that we know $B$ occurs. 
+                                              \item Conditioning is the act of updating probability based on partial information, and it can dramatically change our probabilities 
+                                              \item \textbf{Example.} I'm playing poker. Let $A$ be the event that my rival has at least one ace in their hand. Suppose each player is dealt 5 cards. $\Pr(A) = 1-\Pr(\text{rival has no aces}) = 1-\frac{48\cdot47\cdot46\cdot45\cdot44}{52\cdot51\cdot50\cdot49\cdot48} \approx 0.34$. Let $B$ be the event that I have four aces. Then $\Pr(A|B)=0$
+    \item Conditional probability as zooming in
+
+    \begin{figure}[!ht]
+        \centering
+        \includegraphics[width=0.5\linewidth]{cp.png}
+        \caption{Zooming in on $B$. Image credit to Blitzstein and Hwang, chapter 2.}
+        \label{fig:zoom}
+    \end{figure}
+
+\end{itemize}
+
+This lecture will motivate the fact that \textit{predictions} are conditional probabilities. 
+
+\section{Probabilities using $2\times2$ tables} 
+
+\subsection{Setup}
+Let $A$ be the event that I have the flu, and $B$ be the event that I have a fever. Let's imagine we have information from $1000$ randomly sampled people in Charlottesville during flu season. We tested each person for fever and flu, and here were the results: 
+                                                
+                                                \begin{table}[ht]
+                                              \centering
+                                              \begin{tabular}{lccc}
+                                              \toprule
+                                              & Fever & No fever & Total \\
+                                              \midrule
+                                              Flu    & 40  & 10  & 50  \\
+                                              No flu & 160 & 790 & 950 \\
+                                              \midrule
+                                              Total  & 200 & 800 & 1000 \\
+                                              \bottomrule
+                                              \end{tabular}
+                                              \end{table}
+                                              
+                                              \begin{itemize}
+                                              \item $\Pr(A) = \Pr(\text{flu}) = \frac{50}{1000} = 0.05$
+                                                \item $\Pr(B) = \Pr(\text{fever}) = \frac{200}{1000} = 0.20$
+                                                \item $\Pr(A \cap B) = \Pr(\text{flu and fever}) = \frac{40}{1000} = 0.04$
+                                                \item $\Pr(A | B) = \Pr(\text{flu given fever}) = \frac{40}{200} = 0.20$
+                                                \item $\Pr(A | B^C) = \Pr(\text{flu given no fever}) = \frac{10}{800} = 0.0125 \approx 0.013$ ($B^C$ is the complement of $B$: no fever)
+                                              \end{itemize}
+                                              \subsection{Definitions}
+                                              \begin{itemize}
+                                              \item Joint probabilities: cells; $\Pr(A,B)$ or equivalently $\Pr(A\cap B)$
+                                                \item Marginal probabilities: row or column totals, $\Pr(A)$ and $\Pr(B)$, can obtain by summing over the other variable $\Pr(A) = \sum_b\Pr(A, B=b)$
+                                                \item Conditional probabilities: restricting to a single row or column and normalizing 
+                                              \item Definition of conditional probability: $\Pr(A|B) = \frac{\Pr(A\cap B)}{\Pr(B)}$, when $\Pr(B)>0$
+                                                \item Chain rule (multiplication rule): $\Pr(A\cap B) = \Pr(A|B)\Pr(B)$. Intuition: first restrict to the people with $B$ (a fraction $\Pr(B)$ of everyone), then take the fraction of those who also have $A$. It is the definition above multiplied through by $\Pr(B)$
+                                                \item Bayes' Rule: since $\Pr(A\cap B)=\Pr(B|A)\Pr(A)$ as well, $\Pr(A|B) = \frac{\Pr(B|A)\Pr(A)}{\Pr(B)}$
+    \item Law of Total Probability: $\Pr(A) = \sum_b\Pr(A|B=b)\Pr(B=b)$
+    \item Independence: $A$ and $B$ are independent if $\Pr(A|B) = \Pr(A)$, equivalently $\Pr(A\cap B)=\Pr(A)\Pr(B)$. Intuitively, $B$ gives us no information about $A$
+\end{itemize}
+
+\textbf{Checking the rules on our table.}
+\begin{itemize}
+    \item Chain rule: $\Pr(A|B)\Pr(B) = 0.20\times0.20 = 0.04 = \Pr(A\cap B)$
+    \item Bayes' Rule: $\Pr(B|A)=\frac{40}{50}=0.80$, so $\Pr(A|B)=\frac{0.80\times0.05}{0.20}=0.20$. Note $\Pr(A|B)=0.20\ne\Pr(B|A)=0.80$: the order matters
+                                              \item Law of total probability: $\Pr(A)=\Pr(A|B)\Pr(B)+\Pr(A|B^C)\Pr(B^C)=0.20\times0.20+0.0125\times0.80=0.05$
+                                                \item Independence: $\Pr(\text{flu}|\text{fever})=0.20\neq\Pr(\text{flu})=0.05$, so flu and fever are \emph{not} independent
+                                              \end{itemize}
+                                              
+\subsection{Bayes' Rule when we don't have the numbers we want}
+
+\begin{itemize}
+    \item Often the conditional probability we want is not available, but its reverse is. Suppose a rapid flu test was validated in a lab on people whose flu status was known, which gives
+    \begin{itemize}
+        \item $\Pr(\text{positive}\mid\text{flu}) = 0.90$ (true positive rate)
+        \item $\Pr(\text{positive}\mid\text{no flu}) = 0.05$ (false positive rate)
+    \end{itemize}
+    \item We also know the flu rate in Charlottesville this season, $\Pr(\text{flu})=0.05$
+    \item A patient tests positive. What we want is $\Pr(\text{flu}\mid\text{positive})$, but nobody has handed us that number. We would need a table of everyone who tests positive, together with whether they truly have the flu
+    \item \textbf{Step 1: the denominator}, by the law of total probability:
+    \[\Pr(\text{positive}) = 0.90\times0.05 + 0.05\times0.95 = 0.045+0.0475 = 0.0925\]
+    \item \textbf{Step 2: Bayes' Rule:}
+    \[\Pr(\text{flu}\mid\text{positive}) = \frac{\Pr(\text{positive}\mid\text{flu})\Pr(\text{flu})}{\Pr(\text{positive})} = \frac{0.90\times0.05}{0.0925}\approx 0.49\]
+    \item The same answer from counts: imagine $10{,}000$ people
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & Positive & Negative & Total \\
+\midrule
+Flu    & 450 & 50   & 500 \\
+No flu & 475 & 9025 & 9500 \\
+\midrule
+Total  & 925 & 9075 & 10000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+    \item Of the $925$ positive tests, $450$ have the flu: $\frac{450}{925}\approx0.49$
+    \item The order matters again: $\Pr(\text{positive}\mid\text{flu})=0.90$, but $\Pr(\text{flu}\mid\text{positive})\approx0.49$. Most people do not have the flu, so the $5\%$ false positives among the many healthy people ($475$) are about as numerous as the true positives ($450$)
+    \item In terms of prediction: given a positive test, $\Pr(\text{flu})$ rises from $0.05$ to about $0.49$, roughly ten-fold. The most probable outcome is still ``no flu'' (barely)
+\end{itemize}
+
+                                              \section{Predictions are distributions}
+                                              
+                                              \begin{itemize}
+                                              \item Before we know anything about the patient, we have the marginals: $\Pr(\text{flu}) = 0.05$ and $\Pr(\text{no flu}) = 0.95$
+                                                \item Next, we learn something about the patient. If they have a fever, the conditional probabilities are\\
+                                              $\Pr(\text{flu}|\text{fever}) = 0.20$ and $\Pr(\text{no flu}|\text{fever}) = 0.80$
+                                                \item If instead they have no fever,\\
+                                              $\Pr(\text{flu}|\text{no fever}) = 0.0125$ and $\Pr(\text{no flu}|\text{no fever}) = 0.9875$
+                                                \item In each case the two probabilities sum to $1$: a conditional probability is a probability distribution
+                                              \end{itemize}
+                                              
+                                              \begin{center}
+                                              \flubars{Nothing known}{0.05}{0.95}{0.05}{0.95}{$\Pr(\text{flu})$}{$\Pr(\text{no flu})$}{probability}
+                                              \hfill
+                                              \flubars{Given fever}{0.20}{0.80}{0.20}{0.80}{$\Pr(\text{flu}\mid\text{fever})$}{$\Pr(\text{no flu}\mid\text{fever})$}{}
+                                              \end{center}
+                                              
+\textbf{Key point.} A \textit{prediction} is the conditional distribution of the outcome given what we know about the patient, for example $\Pr(\text{flu}\mid\text{fever})=0.20$ and $\Pr(\text{no flu}\mid\text{fever})=0.80$. If we must report a single value, we \textit{summarize} this distribution, for example by the most probable outcome. Here the most probable outcome is ``no flu'' both before we know about the fever ($0.95$) and after ($0.80$), so the single-value prediction does not change, even though the probability of flu has quadrupled (from $0.05$ to $0.20$). 
+                                              
+                                              
+                                              
+                                              \section{Adding a second variable: nausea}
+                                              
+                                              Now we also record whether each person has \textbf{nausea}. (These numbers are made up.) Splitting the same $1000$ people by nausea gives two $2\times2$ tables, one for each group. We are zooming in again, this time on nausea:
+                                                
+                                                \begin{center}
+                                              \begin{tabular}{lccc}
+                                              \multicolumn{4}{c}{\textbf{Nausea} ($141$ people)}\\
+                                              \toprule
+                                              & Fever & No fever & Total \\
+                                              \midrule
+                                              Flu    & 32 & 6  & 38 \\
+                                              No flu & 24 & 79 & 103 \\
+                                              \midrule
+                                              Total  & 56 & 85 & 141 \\
+                                              \bottomrule
+                                              \end{tabular}
+                                              \hspace{2em}
+                                              \begin{tabular}{lccc}
+                                              \multicolumn{4}{c}{\textbf{No nausea} ($859$ people)}\\
+                                              \toprule
+                                              & Fever & No fever & Total \\
+                                              \midrule
+                                              Flu    & 8   & 4   & 12 \\
+                                              No flu & 136 & 711 & 847 \\
+                                              \midrule
+                                              Total  & 144 & 715 & 859 \\
+                                              \bottomrule
+                                              \end{tabular}
+                                              \end{center}
+                                              
+                                              Adding the two tables cell by cell gives back the original table (for example, flu and fever: $32+8=40$).
+                                              
+                                              \begin{itemize}
+                                              \item Fever and nausea: $\Pr(\text{flu}\mid\text{fever, nausea}) = \frac{32}{56}\approx 0.57$ and $\Pr(\text{no flu}\mid\text{fever, nausea}) \approx 0.43$
+                                                \item Fever and no nausea: $\Pr(\text{flu}\mid\text{fever, no nausea}) = \frac{8}{144}\approx 0.06$
+                                                \item No fever and nausea: $\Pr(\text{flu}\mid\text{no fever, nausea}) = \frac{6}{85}\approx 0.07$
+                                                \item No fever and no nausea: $\Pr(\text{flu}\mid\text{no fever, no nausea}) = \frac{4}{715}\approx 0.006$
+                                                \end{itemize}
+                                              
+                                              \begin{center}
+                                              \renewcommand{\flubarwidth}{11cm}
+                                              \flubars{Given fever and nausea}{0.571}{0.429}{0.57}{0.43}{$\Pr(\text{flu}\mid\text{fever, nausea})$}{$\Pr(\text{no flu}\mid\text{fever, nausea})$}{probability}
+                                              \end{center}
+                                              
+                                              \begin{center}
+                                              \begin{tabular}{lc}
+                                              \toprule
+                                              What we know & $\Pr(\text{flu})$ \\
+                                              \midrule
+                                              Nothing & 0.05 \\
+                                              Fever & 0.20 \\
+                                              Fever and nausea & 0.57 \\
+                                              Fever, no nausea & 0.06 \\
+                                              No fever, nausea & 0.07 \\
+                                              No fever, no nausea & 0.006 \\
+                                              \bottomrule
+                                              \end{tabular}
+                                              \end{center}
+                                              
+                                              \begin{comment}
+                                              \textbf{Key points.}
+                                              \begin{itemize}
+                                              \item More information \emph{sharpens} the distribution. Fever alone moved $\Pr(\text{flu})$ from $0.05$ to $0.20$. Fever and nausea together move it to $0.57$, and now flu is the most likely value, so our one-number prediction changes from ``no flu'' to ``flu''
+                                              \item Information can also push the probability down: with no fever and no nausea, flu is very unlikely ($0.006$)
+                                              \item The cost of conditioning on more variables is that the groups get small. Only $8$ people have flu, a fever and no nausea. With many variables, most groups would be tiny or empty, and our estimated probabilities become unreliable. This is a main reason we will need models, not just tables of counts
+                                              \end{itemize}
+                                              \end{comment}
+                                              \end{document}

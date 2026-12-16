@@ -25,7 +25,7 @@
   hw: "hw/hw_eda.pdf"
   solutions: ""
   sessions: 
-    - {date: "Mon Jan 25", topic: "Exploratory Data Analysis and Visualization", notes: [{label: "Board notes (PDF)", path: "board_notes/EDA_Visualization.pdf"}]}
+    - {date: "Mon Jan 25", topic: "Exploratory Data Analysis and Visualization", notes: [{label: "Board notes", path: "board_notes/EDA_Visualization.pdf"}]}
     - {date: "Wed Jan 27", topic: "EDA and Visualization in Python and R", lecture: 01_eda}
     - {date: "Fri Jan 29", topic: "Donations: What institutions give the most money", type: lab, lab: 01_eda_lab}
 
@@ -33,9 +33,9 @@
   hw: ""
   solutions: ""
   sessions: 
-    - {date: "Mon Feb 1", topic: "Conditional Probability"}
-    - {date: "Wed Feb 3", topic: "Confusion Matrices with pd.crosstab"}
-    - {date: "Fri Feb 5", topic: "Differential Diagnosis: Which symptoms predict which disease", type: lab, data: "", pdf: ""}
+    - {date: "Mon Feb 1", topic: "Conditional Probability",  notes: [{label: "Board notes", path: "board_notes/Conditional_Probability.pdf"}]}
+    - {date: "Wed Feb 3", topic: "Confusion Matrices with pd.crosstab", lecture: 02_conditional_probability}
+    - {date: "Fri Feb 5", topic: "Differential Diagnosis: Which symptoms predict which disease", type: lab, lab: 02_conditional_probability_lab}
 
 - unit: Regression
   hw: ""
